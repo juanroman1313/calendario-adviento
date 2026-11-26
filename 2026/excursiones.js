@@ -12,7 +12,7 @@ function renderZooCamera(host) {
     </div>
     <div class="zoo-controls"><label class="zoo-slider">Mover la cámara
       <input type="range" min="21" max="79" step="1" value="50"></label>
-      <button type="button" class="action zoo-shutter">Hacer foto</button></div>
+      <button type="button" class="action zoo-shutter" aria-keyshortcuts="Space">Hacer foto</button></div>
     <p class="play-message" role="status"></p>
     <ul class="zoo-album" aria-label="Fotos del álbum"></ul>
     <div class="outing-memory" hidden><span class="art art--zoo" role="img" aria-label="Los dos en el zoo con las gorras hacia atrás"></span>
@@ -57,6 +57,16 @@ function renderZooCamera(host) {
     replay.focus({preventScroll:true});
   }
   slider.addEventListener('input', () => aim(Number(slider.value)),opts);
+  host.addEventListener('keydown', e => {
+    if (index >= animals.length || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      aim(position + (e.key === 'ArrowLeft' ? -1 : 1));
+    } else if (e.code === 'Space') {
+      e.preventDefault();
+      if (!e.repeat) shoot();
+    }
+  },opts);
   view.addEventListener('pointerdown', e => {
     if (index === animals.length || e.button !== 0 || drag) return;
     drag = {id:e.pointerId,x:e.clientX,start:position}; view.setPointerCapture(e.pointerId);

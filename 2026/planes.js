@@ -4,6 +4,15 @@ function gamePage(host, day, title, contents) {
   return selector => host.querySelector(selector);
 }
 
+function bindListeningKeys(field, listen, clue) {
+  field.addEventListener('keydown', event => {
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    if (!event.repeat) (event.key === 'ArrowUp' ? listen : clue).click();
+  });
+}
+
 function renderTowel(host) {
   const get = gamePage(host, 2, '¿Me pasas la toalla?', `
     <p>Otra vez me la he dejado fuera. ¡Lánzamela antes de que salga de la ducha!</p>
@@ -13,7 +22,7 @@ function renderTowel(host) {
     <div class="throw-controls">
       <div><p class="throw-label">Fuerza del lanzamiento</p>
         <div class="throw-meter" aria-hidden="true"><i class="throw-zone"></i><b></b></div></div>
-      <button class="action throw-button" type="button">Preparar lanzamiento</button>
+      <button class="action throw-button" type="button" aria-keyshortcuts="Space">Preparar lanzamiento</button>
     </div>
     <p class="play-message" role="status">Pulsa cuando la aguja entre en la franja verde.</p>`);
   const scene = get('.bath-scene'), towel = get('.flying-towel');
@@ -80,6 +89,11 @@ function renderTowel(host) {
   }
   setZone(); position(start.x, start.y, -12);
   button.addEventListener('click', act, {signal:events.signal});
+  host.addEventListener('keydown', event => {
+    if (event.code !== 'Space' || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    if (!event.repeat && !button.disabled) button.click();
+  }, {signal:events.signal});
   scene.addEventListener('click', () => { if (state === 'aiming') act(); }, {signal:events.signal});
   return () => { events.abort(); cancelAnimationFrame(frame); };
 }

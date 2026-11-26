@@ -14,7 +14,7 @@ function renderHike(host) {
       <button type="button" data-play="pace" aria-keyshortcuts="M" hidden></button>
       <button type="button" data-play="eat" aria-keyshortcuts="B" hidden></button>
       <button type="button" data-play="fill" aria-keyshortcuts="F" hidden></button>
-      <button type="button" data-play="photo" hidden>Hacernos la foto · 20 min</button>
+      <button type="button" data-play="photo" aria-keyshortcuts="C" hidden>Hacernos la foto · 20 min</button>
       <button type="button" data-play="look" aria-keyshortcuts="R" hidden>Volver a mirar · 15 min</button>
     </div><p class="arc-caption" role="status"></p>
     <details class="hike-book"><summary>Cuaderno de ruta</summary>
@@ -297,7 +297,7 @@ function renderHike(host) {
   const book=get('.hike-legs');
   book.innerHTML=Object.entries(paths).filter(([,edges])=>edges.length).map(([id,edges])=>
     '<p><b>'+places[id].name+'</b> · '+edges.map(([dest,t,w,e,sun])=>places[dest].name+' ('+t+' min, '+w+' agua, '+e+' fuerza, '+(sun?'sol':'sombra')+')').join(' / ')+'</p>').join('');
-  const session=arcadeSession(host,get,{reset,step,paint,act,release(){},keys:{'1':'first','2':'second','3':'third',r:'look',m:'pace',b:'eat',f:'fill'}});
+  const session=arcadeSession(host,get,{reset,step,paint,act,release(){},keys:{'1':'first','2':'second','3':'third',r:'look',m:'pace',b:'eat',f:'fill',c:'photo'}});
   session.onBoardTap((x,y)=>{
     if(mode==='map') {
       const i=paths[place].findIndex(([id])=>Math.hypot(x-places[id].x,y-places[id].y-4)<37);

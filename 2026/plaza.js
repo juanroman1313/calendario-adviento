@@ -43,7 +43,7 @@ function renderEli(host) {
     <div class="plaza-toolbar"><b class="plaza-round"></b><div>
       <button type="button" class="text-action plaza-zoom" aria-pressed="false">Acercar</button>
       <button type="button" class="text-action plaza-hint">Pista</button></div></div>
-    <div class="plaza-frame" tabindex="0" role="region" aria-label="Plaza ilustrada. Puedes recorrer a los personajes con el tabulador.">
+    <div class="plaza-frame" tabindex="0" role="region" aria-label="Plaza ilustrada. Recorre los personajes con las flechas izquierda y derecha. Pulsa Intro para elegir.">
       <div class="plaza-picture"><img src="recuerdos/plaza-eli.webp" alt="Una plaza andaluza con una terraza, una fuente, naranjos y gente bailando."></div>
     </div>
     <p class="play-message" role="status"></p>
@@ -95,6 +95,16 @@ function renderEli(host) {
   }
   hint.addEventListener('click', () => { status.textContent = plazaPlaces[target].clue; },listener);
   zoom.addEventListener('click', () => magnify(!enlarged),listener);
+  frame.addEventListener('keydown', e => {
+    if (found || e.altKey || e.ctrlKey || e.metaKey || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    const figures = Array.from(picture.querySelectorAll('.plaza-child'))
+      .sort((a,b) => plazaPlaces[a.dataset.place].x - plazaPlaces[b.dataset.place].x);
+    const current = figures.indexOf(document.activeElement);
+    const right = e.key === 'ArrowRight';
+    const index = current < 0 ? (right ? 0 : figures.length - 1) : (current + (right ? 1 : -1) + figures.length) % figures.length;
+    figures[index].focus();
+  },listener);
   picture.addEventListener('click', e => {
     if (found) return;
     const candidate = e.target.closest('.plaza-child');

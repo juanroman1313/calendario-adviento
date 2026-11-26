@@ -16,14 +16,14 @@ function renderQuevedo(host) {
     <div class="lyric-round">
       <h3 class="lyric-count" tabindex="-1"></h3>
       <p class="lyric-line"><span class="lyric-lead"></span> <span class="lyric-blank" aria-label="Hueco"></span></p>
-      <button type="button" class="action lyric-listen">Escuchar el corte</button>
+      <button type="button" class="action lyric-listen" aria-keyshortcuts="ArrowUp">Escuchar el corte</button>
       <form class="lyric-form">
         <label for="lyric-answer">La palabra que falta</label>
         <div class="lyric-entry"><input id="lyric-answer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" required>
         <button class="action" type="submit">Comprobar</button></div>
       </form>
       <p class="play-message lyric-message" role="status"></p>
-      <div class="lyric-actions"><button type="button" class="text-action lyric-hint">Dame una pista</button>
+      <div class="lyric-actions"><button type="button" class="text-action lyric-hint" aria-keyshortcuts="ArrowDown">Dame una pista</button>
         <button type="button" class="action lyric-next" hidden>Siguiente verso</button></div>
     </div>
     <div class="lyric-finish" hidden><h3 tabindex="-1">¡Te la sabes!</h3>
@@ -96,6 +96,7 @@ function renderQuevedo(host) {
   entry.addEventListener('input', () => {
     if (entry.hasAttribute('aria-invalid')) { entry.removeAttribute('aria-invalid'); message.textContent = ''; }
   },options);
+  bindListeningKeys(entry, listen, hint);
   hint.addEventListener('click', () => {
     const word = verse().word;
     message.textContent = 'Empieza por «' + word[0].toLocaleUpperCase('es') + '» y tiene ' + [...word].filter(c => /\p{L}/u.test(c)).length + ' letras.';

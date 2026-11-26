@@ -189,6 +189,13 @@ function openDoor(day) {
   }
   endGame();
   content.querySelector('audio')?.pause();
+  renderGameGuide(content, day, days[day - 1], (guide, keyboard) => startDay(day, guide, keyboard));
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  content.querySelector('#door-title').focus({ preventScroll: true });
+}
+
+function startDay(day, guide, keyboard) {
   const { label, art, description } = days[day - 1];
   if (day === 1) {
     stopGame = renderMarketRunner(content, () => {
@@ -226,10 +233,11 @@ function openDoor(day) {
   } else {
     note(`${day} de diciembre`, { art });
   }
-  dialog.showModal();
   dialog.scrollTop = 0;
-  if (day === 1) content.querySelector('.runner-action').focus();
-  if (day === 9) content.querySelector('.dance-toggle').focus({ preventScroll: true });
+  const firstControl = content.querySelector(guide.start || guide.focus);
+  firstControl.focus({ preventScroll: true });
+  if (guide.start) firstControl.click();
+  if (keyboard && guide.answer) content.querySelector(guide.answer).focus({ preventScroll: true });
 }
 
 function renderMusic() {
@@ -239,7 +247,7 @@ function renderMusic() {
       <h2 id="door-title" class="dialog-heading">Adivina la canción</h2>
       <p>Empieza con la percusión. Si te hace falta, añade otra pista.</p>
       <div class="music-player">
-        <button class="action audio-toggle" type="button">Escuchar pista</button>
+        <button class="action audio-toggle" type="button" aria-keyshortcuts="ArrowUp">Escuchar pista</button>
         <progress max="1" value="0" aria-label="Reproducción de la pista"></progress>
         <audio preload="none" hidden></audio>
       </div>
@@ -253,7 +261,7 @@ function renderMusic() {
       </form>
       <p class="feedback" role="status"></p>
       <div class="secondary-actions">
-        <button class="text-action next-track" type="button">Añadir instrumento</button>
+        <button class="text-action next-track" type="button" aria-keyshortcuts="ArrowDown">Añadir instrumento</button>
       </div>
     </div>
   `;
@@ -323,6 +331,7 @@ function renderMusic() {
       if (next.disabled) guess.focus();
     }
   });
+  bindListeningKeys(guess, listen, next);
   content.querySelector('.answer').addEventListener('submit', (event) => {
     event.preventDefault();
     const answer = guess.value.normalize('NFD').replace(/\p{Diacritic}/gu, '')
