@@ -1,4 +1,4 @@
-.door .art--boots,.door .art--weights { background-image:url('recuerdos/botas-pesas.webp'); background-size:200% 100%; }
+.art--boots,.art--weights { background-image:url('recuerdos/botas-pesas.webp'); background-size:200% 100%; }
 .art--boots { background-position:left center; }
 .art--weights { background-position:right center; }
 .leisure-controls { gap:.45rem; align-items:stretch; flex-wrap:wrap; }

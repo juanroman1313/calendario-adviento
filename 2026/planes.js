@@ -15,7 +15,6 @@ function bindListeningKeys(field, listen, clue) {
 
 function renderTowel(host) {
   const get = gamePage(host, 2, '¿Me pasas la toalla?', `
-    <p>Otra vez me la he dejado fuera. ¡Lánzamela antes de que salga de la ducha!</p>
     <div class="bath-scene" role="img" aria-label="Una toalla blanca con una franja amarilla ancha, un cesto a la izquierda y mi mano asomando por la cortina de la ducha">
       <img src="recuerdos/bano-toalla.webp?v=cesto" alt=""><i class="flying-towel"></i>
     </div>
@@ -48,9 +47,9 @@ function renderTowel(host) {
     state = hit ? 'won' : 'ready';
     button.disabled = false;
     button.textContent = hit ? 'Volver a jugar' : 'Probar otra vez';
-    message.textContent = hit ? '¡La tengo! Menos mal que estabas tú, Mi Reina.'
-      : power < target ? '¡Casi! Se ha quedado en la alfombrilla. Dale un poco más de fuerza.'
-        : '¡Ha pasado por encima! Prueba con un poco menos de fuerza.';
+    message.textContent = hit ? '¡La tengo! Gracias, Mi Reina.'
+      : power < target ? 'Se ha quedado en la alfombrilla. Tira un poco más fuerte.'
+        : '¡Por encima de mi mano! Prueba con menos fuerza.';
     if (!hit) { misses++; setZone(); }
     if (document.activeElement === document.body || document.activeElement === host.closest('dialog')) {
       button.focus({preventScroll:true});

@@ -1,6 +1,6 @@
 function renderHike(host) {
   const get=gamePage(host,7,'Hasta la cima',`
-    <p class="arc-intro">Subid a la cima y volved al refugio con luz. El reloj solo avanza cuando tomáis una decisión.</p>
+    <p class="arc-intro">Podéis mirar el mapa con calma. El reloj avanza al caminar, cruzar el arroyo o hacer una parada.</p>
     <div class="arc-readout"><b class="hike-place"></b><span class="hike-hour"></span></div>
     <div class="hike-day"><progress aria-label="Luz del día consumida"></progress><p class="hike-forecast"></p></div>
     ${arcadeStage('Mapa de nuestra ruta por la sierra',720,416,'Preparar la mochila')}
@@ -127,7 +127,7 @@ function renderHike(host) {
     weather=forecasts[Math.floor(Math.random()*forecasts.length)];mode='pack';
     next=null;elapsed=clock=stone=0;landing=bankStart;souvenir.hidden=true;get('.hike-book').open=false;
     const mask=1+Math.floor(Math.random()*6);pattern=[mask&1,(mask>>1)&1,(mask>>2)&1];
-    caption.textContent='Elegid qué llevar. Compartís la cantimplora y las barritas durante toda la subida y la bajada.';options();
+    caption.textContent='La cantimplora y las barritas son para los dos, ida y vuelta.';options();
   }
   function end(won,message) {
     mode='done';options();
@@ -157,7 +157,7 @@ function renderHike(host) {
   function arrive() {
     place=next;visited.push(place);next=null;mode='map';
     if(place==='refugio') {
-      end(true,'De vuelta a las '+getTime(now)+', con '+(weather.sunset-now)+' min de luz y '+water+' de agua. '+(photo?'Y la foto del mirador para el álbum.':'Hoy habéis hecho cima juntos.'));return;
+      end(true,'Habéis llegado al refugio a las '+getTime(now)+', con '+(weather.sunset-now)+' min de luz y '+water+(water===1?' trago de agua.':' tragos de agua.')+(photo?' Nos llevamos la foto del mirador.':''));return;
     }
     if(place==='vado') {
       mode='study';stone=0;landing=bankStart;
@@ -166,7 +166,7 @@ function renderHike(host) {
     const notes={pinar:'Aquí hay sombra. Podéis buscar la fuente o atajar hasta el arroyo.',loma:'Desde aquí podéis bajar al vado o desviaros por agua.',
       fuente:'Rellenad de dos en dos tragos. Cada parada cuesta 15 min. Con siete u ocho tragos tardáis más en caminar.',
       collado:'Habéis pasado a tiempo. Mirad cuánta fuerza hará falta para la bajada.',
-      mirador:'Si os sobran 20 min, aquí sale una foto preciosa de los dos.',
+      mirador:'¿Nos hacemos una foto aquí? La parada son 20 minutos.',
       cima:'¡Cima! Todavía falta bajar al refugio. La pedrera es rápida y exigente. Por el bosque hay sombra.',
       bosque:'Desde los árboles ya se ve el tejado del refugio.',pedrera:'Se acaba la piedra suelta. Queda la última senda al refugio.'};
     settle(notes[place]);
@@ -174,16 +174,16 @@ function renderHike(host) {
   function act(action) {
     const index=['first','second','third'].indexOf(action);
     if(mode==='pack' && index>=0) {
-      water=packs[index].water;food=packs[index].food;mode='map';settle('Mochila preparada. Cada senda muestra lo que gastáis y a qué hora llegaréis.');return;
+      water=packs[index].water;food=packs[index].food;mode='map';settle('¿Pinar o loma? Comparad el agua y la hora de llegada.');return;
     }
     if(mode==='map') {
       if(index>=0) {chooseTrail(index);return;}
-      if(action==='pace') {fast=!fast;options();caption.textContent=fast?'Paso rápido. Comprobad el gasto y la nueva hora de llegada.':'Paso normal. Guardáis fuerzas para la vuelta.';return;}
+      if(action==='pace') {fast=!fast;options();caption.textContent=fast?'A este paso llegáis antes, pero gastaréis más fuerza.':'Paso normal. Guardáis fuerzas para la vuelta.';return;}
       if(action==='eat' && food>0 && energy<maxEnergy) {
         food--;energy=Math.min(maxEnergy,energy+3);now+=15;settle('Compartís una barrita. La parada os ha llevado 15 min.');return;
       }
       if(action==='fill' && place==='fuente' && water<maxWater) {
-        water=Math.min(maxWater,water+2);now+=15;settle('Agua guardada. Podéis rellenar otra vez o seguir andando.');return;
+        water=Math.min(maxWater,water+2);now+=15;settle('Ya hay más agua en la cantimplora. Han pasado 15 minutos.');return;
       }
       if(action==='photo' && place==='mirador' && !photo) {
         photo=true;now+=20;settle('Foto guardada. Ahora a por la cima.');return;

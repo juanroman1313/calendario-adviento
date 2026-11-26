@@ -8,7 +8,6 @@ const kassandraVerses = [
 
 function renderQuevedo(host) {
   const get = gamePage(host, 3, 'Completa la letra', `
-    <p>Escucha dónde se corta «Kassandra» y escribe la palabra que viene después.</p>
     <div class="sing-stage">
       <div class="stage-rig" aria-hidden="true">${kassandraVerses.map(() => '<i></i>').join('')}</div>
       <span class="art art--quevedo" role="img" aria-label="Los dos de amarillo en el concierto de Quevedo"></span>
@@ -27,7 +26,7 @@ function renderQuevedo(host) {
         <button type="button" class="action lyric-next" hidden>Siguiente verso</button></div>
     </div>
     <div class="lyric-finish" hidden><h3 tabindex="-1">¡Te la sabes!</h3>
-      <p>Y yo me sigo acordando de aquel beso mientras sonaba Quevedo.</p>
+      <p>Yo de ese concierto me quedo con el beso de la foto.</p>
       <button type="button" class="action lyric-replay">Volver a jugar</button></div>
     <p class="lyric-audio-error" role="status"></p>`);
   const listen = get('.lyric-listen'), entry = get('#lyric-answer'), form = get('.lyric-form');
@@ -89,7 +88,7 @@ function renderQuevedo(host) {
     entry.removeAttribute('aria-invalid'); form.hidden = hint.hidden = true;
     blank.removeAttribute('aria-label'); blank.textContent = word; blank.classList.add('filled');
     lamps[index].classList.add('lit'); listen.textContent = listenLabel();
-    message.textContent = '¡Eso es! La palabra es «' + word + '».';
+    message.textContent = '¡Esa era! Ya puedes escuchar la frase entera.';
     next.hidden = false; next.textContent = index + 1 === kassandraVerses.length ? 'Terminar' : 'Siguiente verso';
     next.focus({preventScroll:true});
   },options);

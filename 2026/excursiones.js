@@ -5,7 +5,6 @@ function renderZooCamera(host) {
     {name:'Flamencos', title:'Fotografía a los flamencos', aim:51, clue:'Están en la orilla del estanque.'},
   ];
   const get = gamePage(host, 5, 'Fotos en el zoo', `
-    <p>Te toca llevar la cámara. Encuadra los animales y haz tres fotos para nuestro álbum.</p>
     <div class="zoo-header"><strong class="zoo-target"></strong><span class="zoo-counter"></span></div>
     <div class="zoo-view" role="img" aria-label="Visor de la cámara en el zoo">
       <img src="recuerdos/zoo-panorama.webp" draggable="false" alt=""><i class="zoo-sight" aria-hidden="true"></i>
@@ -16,7 +15,7 @@ function renderZooCamera(host) {
     <p class="play-message" role="status"></p>
     <ul class="zoo-album" aria-label="Fotos del álbum"></ul>
     <div class="outing-memory" hidden><span class="art art--zoo" role="img" aria-label="Los dos en el zoo con las gorras hacia atrás"></span>
-      <p>Y después de hacerles fotos a todos, una de los dos.</p></div>
+      <p>Y una de los dos, con las gorras al revés.</p></div>
     <button type="button" class="text-action zoo-replay" hidden>Hacer otro álbum</button>`);
   const view = get('.zoo-view'), scenery = get('.zoo-view img'), slider = get('input');
   const shutter = get('.zoo-shutter'), album = get('.zoo-album'), counter = get('.zoo-counter');
@@ -39,7 +38,7 @@ function renderZooCamera(host) {
     if (index >= animals.length) return;
     const animal = animals[index];
     if (Math.abs(position-animal.aim)>6) {
-      message.textContent = 'Todavía no está en el centro. ' + animal.clue; return;
+      message.textContent = 'Un poco más al centro. ' + animal.clue; return;
     }
     const photo = document.createElement('li');
     const print = document.createElement('span'), caption = document.createElement('span');
@@ -49,7 +48,7 @@ function renderZooCamera(host) {
     index++; counter.textContent = index + ' de 3';
     if (index < animals.length) {
       target.textContent = animals[index].title;
-      message.textContent = 'Foto guardada. ' + animals[index].title + '. ' + animals[index].clue;
+      message.textContent = animals[index].clue;
       return;
     }
     target.textContent = 'Nuestro álbum'; message.textContent = '¡Ya tenemos las tres fotos!';

@@ -1,6 +1,6 @@
 function renderComputer(host) {
   const get = gamePage(host, 4, '¿Me instalas Los Sims?', `
-    <p>«Quiero el juego base para Windows, en español. Y déjame las fotos y mi partida donde están, ¿eh?»</p>
+    <p>El juego base para Windows, en español. Las fotos y mi partida déjamelas donde están, ¿eh?</p>
     <div class="toy-pc sims-pc"><div class="pc-desktop" aria-label="Escritorio del juego">
       <div class="pc-shortcuts">
         <button type="button" data-app="web"><i class="pc-globe" aria-hidden="true"></i>Navegador</button>
@@ -35,14 +35,14 @@ function renderComputer(host) {
     {id:'en', name:'Los Sims · Juego base', info:'Windows · Inglés'},
   ];
   const tips = {
-    catalog:'En el navegador hay varias ediciones. Busca la que te he pedido.',
+    catalog:'Elige la edición que te he pedido.',
     torrent:'El .torrent está en Descargas. Ábrelo para empezar la transferencia.',
-    downloading:'Puedes seguir usando el escritorio mientras se descarga el juego.',
+    downloading:'Mientras descarga, mira cuánto sitio queda en el disco.',
     archive:'Ya tienes Los Sims.zip. Ábrelo y busca una unidad con sitio para extraerlo.',
-    extracting:'Se está extrayendo la carpeta Los Sims en el escritorio.',
+    extracting:'La carpeta Los Sims aparecerá en el escritorio cuando termine.',
     extracted:'Mueve Los Sims del escritorio a Juegos. Puedes arrastrar la carpeta o cortarla y pegarla.',
     moved:'Ya está en Juegos. Abre la carpeta y busca el programa que inicia la partida.',
-    done:'«¡Ya está! Siéntate conmigo, que vamos a hacer nuestra casa».',
+    done:'Siéntate conmigo, que vamos a hacer nuestra casa.',
   };
   let phase, view, launcher, files, catalogOrder, movedMB, selected, cut, dragging;
   let job, timer = 0, last = 0;
@@ -98,7 +98,7 @@ function renderComputer(host) {
   function offload() {
     const size = updateSelection();
     if ([...selected].some(i => files[i].keep)) { status.textContent = '«Las fotos y mi partida se quedan aquí, acuérdate». Elige otros archivos.'; return; }
-    if (size > usbSpace) { status.textContent = 'Te pasas por '+(size-usbSpace)+' MB. Esa selección no cabe en el pendrive.'; return; }
+    if (size > usbSpace) { status.textContent = 'Sobran '+(size-usbSpace)+' MB para que quepa todo en el pendrive.'; return; }
     if (size < zipSize-initialSpace) { status.textContent = 'Con esa selección aún faltarían '+(zipSize-initialSpace-size)+' MB para terminar de descargar.'; return; }
     movedMB = size; selected.clear(); desktop('downloads');
     if (job.state === 'blocked') resume();
@@ -128,7 +128,7 @@ function renderComputer(host) {
       stopClock();
       if (limit < job.total) {
         job.state = 'blocked';
-        status.textContent = 'Descarga detenida. Organiza el disco y guarda en el pendrive lo que puedas mover.';
+        status.textContent = 'El disco está lleno. Abre «Organizar disco» y pasa algunos archivos al pendrive.';
       } else {
         job.state = 'done'; setPhase(job.kind === 'download' ? 'archive' : 'extracted');
         if (phase === 'extracted') source.hidden = false;
@@ -192,7 +192,7 @@ function renderComputer(host) {
         if (phase === 'extracted') { cut = true; desktop('games'); status.textContent = 'Carpeta cortada. Abre Juegos para pegarla.'; } break;
       case 'paste': if (cut) moveFolder(); break;
       case 'wrongPaste': status.textContent = 'Esta es Descargas. La carpeta sigue cortada para que puedas pegarla en Juegos.'; break;
-      case 'early': status.textContent = '«Déjamelo en Juegos, que si no mañana no lo encuentro».';
+      case 'early': status.textContent = 'Déjamelo en Juegos, que si no mañana no lo encuentro.';
         break;
       case 'installed': setWindow('installed','Juegos / Los Sims',
         tile('data','Datos','folder')+tile('settings','Configuración.exe')+tile('start','Los Sims.exe','diamond')); break;

@@ -1,6 +1,5 @@
 function renderCopilot(host) {
   const get = gamePage(host, 6, '¡La otra derecha!', `
-    <p class="arc-intro">Tú me cantas los giros y yo miro los carteles, cariño. Busca el hueco entre los coches. Al tercer toque se acaba la ruta.</p>
     <div class="arc-readout"><b class="rally-leg"></b><span class="rally-score"></span></div>
     <div class="rally-view">${arcadeStage('Carretera de tres carriles hacia el mirador',720,360,'Arrancar')}
       <div class="rally-cues" hidden>
@@ -56,7 +55,7 @@ function renderCopilot(host) {
     speed=30; braking=false; arrival=false;
     newLeg();
     canvas.setAttribute('aria-label','Carretera de tres carriles. Vais por el centro.');
-    caption.textContent='Usa las flechas o los botones. Frena para ganar tiempo antes de cambiar de carril.';
+    caption.textContent='Mantén ↓ o «Frenar» si necesitas tiempo para cambiar de carril.';
   }
   function act(action, held) {
     if (action==='brake') { braking=held; brakeTime=.9; return; }
@@ -74,13 +73,13 @@ function renderCopilot(host) {
       // The extra section is driven, with a fresh car to pass before rejoining.
       arrival='detour'; travel=0;
       traffic=[trafficWave(66,[0,leg%2?1:-1])];
-      caption.textContent='«Ay, cariño, era por el otro lado». Toca dar un rodeo por el pueblo.';
+      caption.textContent='Ay, era la otra derecha. Nos toca dar la vuelta por el pueblo.';
     } else beginNext(leg===honest?'«¿Ves? ¡Esta me la sabía!»':'«Sí, esa. Eso quería decir yo».');
   }
   function beginNext(reply) {
     arrival=false;
     if (leg===2) {
-      caption.textContent='«Aparca aquí, que quiero ver la puesta de sol contigo». '+overtakes+' adelantamientos y '+detours+(detours===1?' rodeo.':' rodeos.');
+      caption.textContent='Aparcamos aquí para ver la puesta de sol. '+overtakes+(overtakes===1?' adelantamiento y ':' adelantamientos y ')+detours+(detours===1?' rodeo.':' rodeos.');
       session.finish('¡Hemos llegado al mirador!', 'Hacer otra ruta'); return;
     }
     leg++; newLeg();

@@ -30,7 +30,7 @@ function renderMarketRunner(host, onFinish) {
     <section class="runner" aria-labelledby="door-title">
       <p class="door-kicker">1 de diciembre</p>
       <h2 id="door-title" class="dialog-heading">Los puestos de Málaga</h2>
-      <p id="runner-instructions" class="runner-instructions">Corred de la mano. Saltad las cajas, los charcos y a quien se pare a mirar un puesto.</p>
+      <p id="runner-instructions" class="runner-instructions">Toca el dibujo para saltar justo antes del obstáculo.</p>
       <canvas class="runner-scene" width="${width}" height="${height}" role="img" aria-label="Corremos de la mano por los puestos de Málaga."></canvas>
       <div class="runner-controls">
         <div class="runner-progress">
@@ -268,7 +268,7 @@ function renderMarketRunner(host, onFinish) {
     });
     if (hit) {
       running = false;
-      message.textContent = hit.type === 'shopper' ? 'Os habéis cruzado con alguien. Probad a saltar un poco antes.' : 'Habéis tropezado.';
+      message.textContent = hit.type === 'shopper' ? 'Se ha parado delante del puesto. Prueba a saltar un poco antes.' : 'Habéis tropezado.';
       action.textContent = 'Volver a empezar';
       action.focus({ preventScroll: true });
       draw();

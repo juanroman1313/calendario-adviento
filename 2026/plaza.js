@@ -2,7 +2,7 @@ const plazaPlaces = [
   { x:34.4, y:46.1, height:9, name:'la terraza', clue:'Mira junto a las sillas de la terraza.' },
   { x:59.7, y:40.2, height:7.5, name:'los naranjos', clue:'Está bajo los naranjos, cerca de la pareja que pasea.' },
   { x:65.4, y:68.4, height:11, name:'el baile', clue:'Busca entre la fuente y la gente que baila.' },
-  { x:49.6, y:77, height:12, name:'el perro', clue:'¿Ves al perro que olfatea una naranja? Mira cerca.' },
+  { x:49.6, y:77, height:12, name:'el perro', clue:'¿Ves al perro que olfatea una naranja? Eli está cerca de él.' },
   { x:77.2, y:92.3, height:13, name:'la fuente', clue:'Mira delante de la fuente, cerca del grupo que se hace un selfi.' },
 ];
 
@@ -39,7 +39,7 @@ function plazaChild({hair,skin,top,pants,band,style}) {
 function renderEli(host) {
   const get = gamePage(host, 11, '¿Dónde está Eli?', `
     <div class="plaza-brief"><span class="plaza-sample">${plazaChild(plazaChildren[0])}</span>
-      <p>Esta es Eli. Fíjate en el lazo rojo y el peto azul. Encuéntrala tres veces en la plaza.</p></div>
+      <p>Busca el lazo rojo y el peto azul.</p></div>
     <div class="plaza-toolbar"><b class="plaza-round"></b><div>
       <button type="button" class="text-action plaza-zoom" aria-pressed="false">Acercar</button>
       <button type="button" class="text-action plaza-hint">Pista</button></div></div>
@@ -109,7 +109,7 @@ function renderEli(host) {
     if (found) return;
     const candidate = e.target.closest('.plaza-child');
     if (!candidate || Number(candidate.dataset.place) !== target) {
-      status.textContent = 'Por ahí no la veo. Fíjate en el lazo y el peto.'; return;
+      status.textContent = 'Esa no es. Mira el lazo y el peto.'; return;
     }
     found = true; candidate.classList.add('spotted'); hint.disabled = true;
     status.textContent = round === 2 ? '¡Has encontrado a Eli las tres veces!' : '¡Ahí está Eli!';

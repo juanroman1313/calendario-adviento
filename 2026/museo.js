@@ -1,6 +1,5 @@
 function renderTigerChase(host) {
   const get=gamePage(host,8,'¡Que viene el tigre!',`
-    <p class="arc-intro">Se ha bajado de la vitrina. Coged las tres llaves y salid juntos por la puerta verde. Si se os echa encima, el flash de la cámara lo despista.</p>
     <div class="arc-readout"><b class="museum-keys"></b><span class="museum-chances"></span></div>
     ${arcadeStage('Plano del museo, con las llaves, la salida, el tigre y vosotros dos',650,450,'Entrar al museo')}
     <div class="arc-controls museum-pad" role="group" aria-label="Moverse por el museo">
@@ -53,7 +52,7 @@ function renderTigerChase(host) {
   }
   function updateLabels() {
     keyLabel.textContent='Llaves '+(3-keys.length)+'/3';
-    chanceLabel.textContent=scares?'¡Ya os ha visto una vez!':'Dos oportunidades';
+    chanceLabel.textContent=scares?'Queda un intento':'Dos intentos';
     flashButton.textContent='Flash ×'+charges;
     flashButton.setAttribute('aria-label','Flash de la cámara, '+charges+' disponible'+(charges===1?'':'s'));
   }
@@ -63,7 +62,7 @@ function renderTigerChase(host) {
     keys=keysByRoom.map(options=>options[Math.floor(Math.random()*options.length)]);
     order=Math.random()<.5?['up','right','down','left']:['down','left','up','right'];
     held=queued=null; route=[];
-    caption.textContent='Toca un pasillo para ir hasta él o usa las flechas. Espacio dispara el flash.';
+    caption.textContent='Muévete por los pasillos con las flechas o tocando el suelo. Pulsa F para el flash.';
     memory.hidden=true; updateLabels();
   }
   function act(action,isHeld) {
@@ -102,10 +101,10 @@ function renderTigerChase(host) {
     const idx=keys.indexOf(pair.tile);
     if(idx!==-1) {
       keys.splice(idx,1); charges=Math.min(2,charges+1);updateLabels();
-      caption.textContent=keys.length?'Llave guardada. Se ha recargado el flash.':'¡Las tres llaves! A la puerta verde de arriba a la derecha.';
+      caption.textContent=keys.length?'Ya tienes otra llave y una carga de flash.':'¡Las tres llaves! A la puerta verde de arriba a la derecha.';
     }
     if(pair.tile===exit) {
-      if(keys.length) caption.textContent='La puerta está cerrada. Faltan '+(keys.length===1?'una llave.':keys.length+' llaves.');
+      if(keys.length) caption.textContent=(keys.length===1?'Falta una llave.':'Faltan '+keys.length+' llaves.');
       else {
         memory.hidden=false;
         caption.textContent='Cierra, cierra… ¡que se queda dentro!';

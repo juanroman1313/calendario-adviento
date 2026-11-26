@@ -18,9 +18,9 @@ function renderGym(host) {
       <button type="button" data-play="help" class="minor" aria-keyshortcuts="A">Pedir ayuda</button>
     </div><p class="arc-caption" role="status"></p>`);
   const stations=[
-    {name:'Sentadillas · Ella',guide:'Mantén pulsado el botón o la tecla S para bajar. Cuando tu pareja muestre el número acordado, suelta para subir.'},
+    {name:'Sentadillas · Ella',guide:'Mantén pulsado el botón o la tecla S para bajar. Suelta en el número que te pido.'},
     {name:'Curl de bíceps · Él',guide:'Fíjate en qué mancuerna levanta ella. Cuando te toque, repite la combinación con izquierda y derecha.'},
-    {name:'Press de hombros · Los dos',guide:'Cada toque sube una mancuerna. Reparte los empujes y compensa el lado que ceda hasta levantar las dos.'}
+    {name:'Press de hombros · Los dos',guide:'Cada toque sube una mancuerna. Si una se queda más baja, empuja por ese lado.'}
   ];
   const controls=Object.fromEntries(['squat','show','left','right','help'].map(key=>[key,get('[data-play="'+key+'"]')]));
   const canvas=get('canvas'),ctx=canvas.getContext('2d'),caption=get('.arc-caption'),coach=get('.gym-coach');
@@ -75,14 +75,14 @@ function renderGym(host) {
     reps++;assisted=false;flash=.65;
     if(reps===perStation && set===2) {
       phase='done';say('');buttons();
-      caption.textContent='Nueve repeticiones juntos. '+(misses===0?'¡Todas a la primera!':'La última ha subido bien pareja.');
+      caption.textContent=misses===0?'Las nueve a la primera.':'Nueve repeticiones entre los dos. La última, con las dos pesas arriba.';
       session.finish('¡Circuito completo!', 'Volver al gimnasio');return;
     }
     if(reps===perStation) {
       set++;reps=0;helpLeft=true;
       caption.textContent=set===1?'Cambio. Ella te enseña la secuencia y luego te toca a ti.':'Ahora juntos. Las flechas también sirven para levantar cada lado.';
     } else {
-      caption.textContent=['Buena sentadilla. Fíjate en la nueva cuenta.','¡Esa era! La siguiente tiene un movimiento más.','¡Arriba las dos! En la siguiente puede pesar más el otro lado.'][set];
+      caption.textContent=['Una más. Ojo al número de la siguiente.','¡Esa era! La siguiente tiene un movimiento más.','¡Arriba las dos! En la siguiente puede pesar más el otro lado.'][set];
     }
     ready();
   }
@@ -119,7 +119,7 @@ function renderGym(host) {
   function demonstrate() {
     phase='demo';elapsed=0;position=0;demoIndex=-1;curlPulse=0;
     say('Mira sus brazos');buttons();
-    caption.textContent='Memoriza '+sequence.length+' movimientos. Espérate al «Te toca».';
+    caption.textContent='Memoriza '+sequence.length+' movimientos. Espera a leer «Te toca».';
   }
   function curlStep(dt) {
     elapsed+=dt;
@@ -132,13 +132,13 @@ function renderGym(host) {
     if(index<0||index===demoIndex) return;
     if(index>=sequence.length) {
       phase='copy';position=0;elapsed=0;curlPulse=0;buttons();say('Te toca · 0/'+sequence.length);
-      caption.textContent='Repite los brazos en el mismo orden. Usa los botones o las flechas.';return;
+      caption.textContent='Ahora repite la secuencia con los botones o las flechas.';return;
     }
     demoIndex=index;curledArm=sequence[index];curlPulse=.50;
     say((index+1)+' · '+names[curledArm]);
   }
   function curlInput(side) {
-    if(side!==sequence[position]) {miss('Ese era el otro brazo. Volved a mirar la serie.');return;}
+    if(side!==sequence[position]) {miss('Era con el otro brazo. Mira la secuencia otra vez.');return;}
     curledArm=side;curlPulse=.40;position++;elapsed=0;
     if(position===sequence.length) {phase='curl-finish';elapsed=0;say('¡Secuencia completa!');return;}
     say('Te toca · '+position+'/'+sequence.length);

@@ -1,100 +1,98 @@
 const gameGuides = [
   {
-    title: 'Los puestos de Málaga', opening: 'De la mano, hasta el final del mercadillo de nuestra primera cita.',
+    title: 'Los puestos de Málaga', opening: '¿Te acuerdas de los puestos de Málaga? Tú y yo de negro, los dos de la mano.',
     moves: [
-      ['Salta', 'Toca el dibujo o pulsa <kbd>↑</kbd> justo antes de una caja, un charco o alguien que se pare a mirar un puesto.'],
-      ['Al caer', 'En cuanto los dos pisemos el suelo, puedes volver a saltar.'],
+      ['El paseo', 'Los dos corremos de la mano. Toca el dibujo o pulsa <kbd>↑</kbd> un poco antes de cada obstáculo. Espera a tocar el suelo para saltar otra vez. Hay que llegar al último puesto.'],
     ],
     button: 'Correr de la mano', start: '.runner-action',
   },
   {
-    title: '¿Me pasas la toalla?', opening: 'Estoy en la ducha. Sí, me he vuelto a dejar fuera la blanca con la franja amarilla.',
+    title: '¿Me pasas la toalla?', opening: 'Cariño, ¿me pasas mi toalla? La blanca con la franja ancha amarilla. Otra vez me la he dejado fuera.',
     moves: [
-      ['Apunta', 'Al preparar el tiro se mueve la aguja. La franja verde marca la fuerza que necesitas para llegar a mi mano.'],
-      ['Lanza', 'Cuando la aguja entre en el verde, pulsa <kbd>Espacio</kbd> o toca el dibujo. Si se queda en la alfombrilla, dale un poco más de fuerza.'],
+      ['El lanzamiento', 'Al empezar se mueve la aguja. Cuando entre en la franja verde, toca el dibujo o pulsa <kbd>Espacio</kbd> para que la toalla llegue hasta mi mano.'],
     ],
     button: 'Preparar el lanzamiento', start: '.throw-button',
   },
   {
-    title: 'Completa la letra', opening: 'Vuelve a sonar «Kassandra». Esta vez, la última palabra de cada frase te toca a ti.',
+    title: 'Completa la letra', opening: 'A ver si te sabes «Kassandra». Te he dejado cuatro versos a medias.',
     moves: [
-      ['Escucha', 'La voz de Quevedo se corta justo antes del hueco. En la casilla de respuesta, <kbd>↑</kbd> reproduce o para el audio y <kbd>↓</kbd> te da una pista.'],
-      ['Completa', 'Escribe la palabra que falta y pulsa <kbd>Intro</kbd> o «Comprobar». Hay cuatro versos. Si aciertas, puedes escuchar la frase entera.'],
+      ['Escucha', 'La grabación se corta justo antes de la palabra que falta. Desde la respuesta, pulsa <kbd>↑</kbd> para escuchar o parar y <kbd>↓</kbd> para pedir una pista.'],
+      ['Completa', 'Escribe esa palabra y pulsa <kbd>Intro</kbd> o «Comprobar». Si aciertas, puedes oír cómo sigue.'],
     ],
     button: 'Escuchar el primer corte', start: '.lyric-listen', answer: '#lyric-answer',
   },
   {
-    title: '¿Me instalas Los Sims?', opening: '«Cariño, ¿me ayudas con el ordenador?» Hay que dejar el juego listo para hacer nuestra casa.',
+    title: '¿Me instalas Los Sims?', opening: '¿Me echas una mano con Los Sims? Quiero que hagamos nuestra casa.',
     moves: [
-      ['Descarga', 'Busca el juego base para Windows en español. Abre el .torrent desde Descargas y fíjate en la barra.'],
-      ['Haz sitio', 'Pasa al pendrive lo justo para que quepa el juego. Las fotos del zoo y la partida guardada se quedan en el ordenador.'],
-      ['Instala', 'Extrae el ZIP donde quepa. Mueve la carpeta Los Sims a Juegos y abre el programa que inicia la partida.'],
+      ['Descarga', 'Busca el juego base para Windows en español. Abre el .torrent desde Descargas.'],
+      ['Haz sitio', 'El juego entero no cabe en el disco. Elige qué pasar al pendrive. Las fotos del zoo y la partida se quedan aquí.'],
+      ['Instala', 'Cuando termine la descarga, extrae el ZIP donde quepa. Lleva la carpeta Los Sims a Juegos y arranca la partida.'],
     ],
     button: 'Abrir el navegador del juego', start: '[data-app="web"]',
   },
   {
-    title: 'Fotos en el zoo', opening: 'Hoy llevas tú la cámara. Nos faltan una jirafa, un lémur y unos flamencos para llenar el álbum.',
+    title: 'Fotos en el zoo', opening: 'Hoy haces tú las fotos. Nos faltan la jirafa, el lémur y los flamencos.',
     moves: [
-      ['Encuadra', 'Mira qué animal toca. Arrastra el paisaje o usa <kbd>←</kbd> y <kbd>→</kbd> para centrarlo en el visor.'],
-      ['Dispara', 'Pulsa <kbd>Espacio</kbd> o «Hacer foto». Si solo sale vegetación, lee la pista y mueve un poco más la cámara.'],
+      ['Encuadra', 'Arrastra el paisaje o usa <kbd>←</kbd> y <kbd>→</kbd> hasta que el animal que te pido quede en el centro.'],
+      ['Dispara', 'Pulsa <kbd>Espacio</kbd> o «Hacer foto». Si solo ves ramas, la pista te dice por dónde buscar.'],
     ],
     button: 'Coger la cámara', focus: '.zoo-slider input', image: 'zoo-panorama.webp',
   },
   {
-    title: '¡La otra derecha!', opening: 'Vamos al mirador. Yo conduzco y tú me cantas los giros. A veces esa «izquierda» acaba siendo la derecha.',
+    title: '¡La otra derecha!', opening: 'Cuando conduzco y me dices «¡izquierda!», ya me ves mirando el cartel por si era la otra. Hoy te toca el volante.',
     moves: [
       ['Adelanta', 'Cambia de carril con <kbd>←</kbd> y <kbd>→</kbd> o con los botones de la carretera. Mantén <kbd>↓</kbd> para frenar mientras buscas un hueco.'],
-      ['Mira el cartel', 'Antes del cruce, colócate en el carril que señala «Mirador». Si tu copiloto dice lo contrario, hazle caso al cartel. Al tercer toque con otro coche se acaba el viaje.'],
+      ['Mira el cartel', 'En el cruce, ponte en el carril que indique «Mirador», aunque te canten otro giro. Con tres golpes nos quedamos en el arcén.'],
     ],
     button: 'Arrancar el coche', start: '.arc-start', image: 'sierra-mirador.webp',
   },
   {
-    title: 'Hasta la cima', opening: 'Salimos a las ocho. Hay que hacer cima y volver al refugio con luz.',
+    title: 'Hasta la cima', opening: 'A las ocho, mochila al hombro. Hay que subir a la cima y estar de vuelta en el refugio antes de que oscurezca.',
     moves: [
-      ['Mochila y ruta', 'Toca una opción o pulsa <kbd>1</kbd>, <kbd>2</kbd> o <kbd>3</kbd> siguiendo el orden de los botones.'],
-      ['Las paradas', 'Comer con <kbd>B</kbd> o rellenar agua con <kbd>F</kbd> cuesta 15 minutos. Con <kbd>M</kbd> cambias de paso. Mira siempre la hora de llegada.'],
+      ['Mochila y ruta', 'Elige qué llevar y por dónde subir. Toca la opción o pulsa su número (<kbd>1</kbd>, <kbd>2</kbd> o <kbd>3</kbd>, de izquierda a derecha).'],
+      ['Las paradas', 'Comer (<kbd>B</kbd>) o rellenar la cantimplora en la fuente (<kbd>F</kbd>) lleva 15 minutos. Cambia de paso con <kbd>M</kbd> y compara la hora de llegada.'],
       ['El arroyo', 'Memoriza las piedras antes de cruzar. <kbd>1</kbd> para la de arriba y <kbd>2</kbd> para la de abajo.'],
     ],
     button: 'Elegir nuestra mochila', start: '.arc-start', image: 'mapa-sendero.webp',
   },
   {
-    title: '¡Que viene el tigre!', opening: 'El tigre del museo de Granada se ha bajado de la vitrina. La puerta verde se abre con tres llaves.',
+    title: '¡Que viene el tigre!', opening: '¿Te acuerdas del tigre de Granada? Pues se ha bajado de la vitrina. Nos hacen falta tres llaves para salir.',
     moves: [
-      ['Corre', 'Toca un pasillo o usa las cuatro flechas del teclado. Rodea las vitrinas para llegar a las llaves.'],
-      ['Usa el flash', 'Si el tigre se acerca, pulsa <kbd>F</kbd> o «Flash». Cada llave recarga el flash. Con las tres, ¡a la puerta!'],
+      ['Por los pasillos', 'Toca las baldosas o muévete con las cuatro flechas del teclado. Recoge las llaves y busca la puerta verde.'],
+      ['Usa el flash', 'Si el tigre se acerca, pulsa <kbd>F</kbd> o «Flash». Lo dejarás quieto un momento. Cada llave te devuelve una carga.'],
     ],
     button: 'Entrar al museo', start: '.arc-start',
   },
   {
-    title: '¿Bailamos «Pa ti toa»?', opening: 'Estamos otra vez delante del escenario de Lola Índigo. Tú marcas los pasos de los dos.',
+    title: '¿Bailamos «Pa ti toa»?', opening: 'Tú con el pelo rojo y yo de platino. En cuanto suene Lola Índigo, bailamos.',
     moves: [
-      ['Sigue la flecha', 'Cuando una flecha llegue a su círculo, pulsa esa misma flecha en el teclado o toca su botón bajo la pista.'],
-      ['Coge el ritmo', 'Si viene <kbd>←</kbd> y luego <kbd>→</kbd>, haz dos toques, uno por nota. Encadena aciertos hasta que acabe la música.'],
+      ['Sigue la flecha', 'Cuando la flecha toque el círculo, pulsa la tecla que corresponda o toca su botón debajo de la pista.'],
+      ['Coge el ritmo', 'Si ves <kbd>←</kbd> y después <kbd>→</kbd>, espera a que llegue cada una. Al acabar verás cuántos pasos has dado seguidos.'],
     ],
     button: 'Bailar «Pa ti toa»', start: '.dance-toggle',
   },
   {
-    title: 'Una serie juntos', opening: 'Tres repeticiones por ejercicio. Tenemos una ayuda en cada estación y tres fallos para todo el circuito.',
+    title: 'Una serie juntos', opening: 'Hoy nos tocan sentadillas, curl y press. Son tres repeticiones de cada uno. Al tercer fallo toca descansar.',
     moves: [
-      ['Sentadillas', 'Mantén pulsado el botón o la <kbd>S</kbd> para bajar. Suelta cuando tu pareja llegue al número que te pide.'],
+      ['Sentadillas', 'Mantén el botón o la <kbd>S</kbd> para bajar. Yo cuento. Suelta cuando veas el número que hemos acordado.'],
       ['Curl', 'Pulsa <kbd>V</kbd> o «Ver combinación». Mira sus brazos y, cuando leas «Te toca», repite con <kbd>←</kbd> y <kbd>→</kbd>.'],
-      ['Press', 'Cada flecha lateral sube una mancuerna. Dale otro empujón al lado que se quede bajo. Puedes pedir ayuda con <kbd>A</kbd>.'],
+      ['Press', 'Cada flecha lateral sube una mancuerna. Empuja el lado que se quede bajo. Con <kbd>A</kbd> puedes pedir ayuda una vez por ejercicio.'],
     ],
-    button: 'Empezar la primera serie', start: '.arc-start', image: 'sala-gym.webp',
+    button: 'Empezar la primera serie', start: '.arc-start',
   },
   {
-    title: '¿Dónde está Eli?', opening: 'Eli se ha escondido entre la gente de la plaza. Lleva un lazo rojo y un peto azul.',
+    title: '¿Dónde está Eli?', opening: 'Esta es Eli, la del lazo rojo y el peto azul. A ver si la encuentras entre la gente de la plaza.',
     moves: [
-      ['Busca el lazo', 'Pulsa «Acercar» para ver las caras de cerca. Usa <kbd>←</kbd> y <kbd>→</kbd> para pasar de un personaje a otro.'],
-      ['Señala a Eli', 'Toca su dibujo o pulsa <kbd>Intro</kbd> cuando la tengas seleccionada. En cuanto la encuentres, buscará otro escondite. Son tres rondas.'],
+      ['Busca el lazo', 'Pulsa «Acercar» para mirar entre la gente. Usa <kbd>←</kbd> y <kbd>→</kbd> para pasar de un personaje a otro.'],
+      ['Señala a Eli', 'Tócala o pulsa <kbd>Intro</kbd> cuando la tengas seleccionada. Se esconde en tres sitios distintos.'],
     ],
-    button: 'Buscar a Eli', focus: '.plaza-frame', image: 'plaza-eli.webp',
+    button: 'Buscar a Eli', focus: '.plaza-frame', portrait: () => plazaChild(plazaChildren[0]),
   },
   {
-    title: 'Adivina la canción', opening: 'Mi Reina, hoy te he guardado una canción. A ver con cuántas pistas la reconoces.',
+    title: 'Adivina la canción', opening: 'Mi Reina, para abrir el sobre del día 12 tienes que reconocer una canción. ¿Te bastará con la percusión?',
     moves: [
-      ['Escucha', 'Empiezas con la percusión. Desde la casilla de respuesta, <kbd>↓</kbd> añade otra pista y <kbd>↑</kbd> reproduce o para la mezcla.'],
-      ['Prueba un título', 'Escribe cómo crees que se llama y pulsa <kbd>Intro</kbd> o «Probar». Puedes acertarla desde la primera pista para abrir tu regalo.'],
+      ['Escucha', 'Puedes ir añadiendo el bajo, la guitarra y la voz. Desde la respuesta, <kbd>↓</kbd> añade una pista y <kbd>↑</kbd> reproduce o para la mezcla.'],
+      ['Prueba un título', 'En cuanto la reconozcas, escribe el título y pulsa <kbd>Intro</kbd> o «Probar».'],
     ],
     button: 'Escuchar la percusión', start: '.audio-toggle', answer: '#guess',
   },
@@ -104,7 +102,7 @@ function renderGameGuide(host, day, tile, begin) {
   const guide = gameGuides[day - 1];
   const picture = guide.image
     ? `<img src="recuerdos/${guide.image}" alt="">`
-    : `<span class="art art--${tile.art}"></span>`;
+    : guide.portrait?.() || `<span class="art art--${tile.art}"></span>`;
   host.innerHTML = `<article class="game-guide guide--${tile.paper}">
     <header class="guide-heading">
       <div class="guide-print" aria-hidden="true">${picture}</div>

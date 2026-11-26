@@ -91,6 +91,7 @@ function updateDoors(today, testing) {
     tile.setAttribute('aria-label', `${day} de diciembre${label ? `, ${label}` : ''}, ${state}`);
     tile.classList.toggle('is-today', day === today);
     const icon = tile.querySelector('.door-state');
+    icon.hidden = testing;
     icon.innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true">${isOpen ? icons.open : icons.lock}</svg>`;
   });
 }
@@ -118,11 +119,11 @@ function refreshCalendar() {
     lastDateState = dateState;
     modeLink.hidden = today !== 0;
     modeLink.href = testing ? '?modo=fechas' : './';
-    modeLink.textContent = testing ? 'Ver con fechas' : 'Volver a pruebas';
+    modeLink.textContent = testing ? 'Ver por fechas' : 'Probar las casillas';
   }
   clearTimeout(refreshTimer);
   if (testing) {
-    statusCopy.textContent = 'Modo de prueba';
+    statusCopy.textContent = 'Hoy puedes probar las doce casillas.';
   } else if (today === 0) {
     statusCopy.textContent = countdown(now);
   } else if (today <= days.length) {
@@ -245,7 +246,7 @@ function renderMusic() {
     <div class="music">
       <p class="door-kicker">12 de diciembre</p>
       <h2 id="door-title" class="dialog-heading">Adivina la canción</h2>
-      <p>Empieza con la percusión. Si te hace falta, añade otra pista.</p>
+      <p>¿Ya te suena? Puedes probar un título en cualquier momento.</p>
       <div class="music-player">
         <button class="action audio-toggle" type="button" aria-keyshortcuts="ArrowUp">Escuchar pista</button>
         <progress max="1" value="0" aria-label="Reproducción de la pista"></progress>
@@ -327,7 +328,7 @@ function renderMusic() {
 
   next.addEventListener('click', () => {
     if (addTrack()) {
-      feedback.textContent = `Se ha añadido ${tracks[stage - 1].toLowerCase()}.`;
+      feedback.textContent = `${tracks[stage - 1]} en la mezcla. Pulsa «Escuchar pista» para oírla.`;
       if (next.disabled) guess.focus();
     }
   });
@@ -343,7 +344,7 @@ function renderMusic() {
       return;
     }
     feedback.textContent = addTrack()
-      ? `Prueba otra vez. Se ha añadido ${tracks[stage - 1].toLowerCase()}.`
+      ? `Ese título no es. Prueba a escuchar la mezcla con ${tracks[stage - 1].toLowerCase()}.`
       : 'Prueba con otro título.';
     guess.select();
   });

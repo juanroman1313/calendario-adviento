@@ -29,9 +29,8 @@
 .dance-status { margin-top: .5rem; color: var(--wine); font-size: .9rem; }
 .dance-memory { text-align: center; }
 .dance-memory .art { width: min(17rem, 75%, 42dvh); margin: .4rem auto; }
-.dance-result { font-weight: 650; }
 .concert:has(.dance-memory:not([hidden])) .dance-footer { justify-content: center; }
-.concert:has(.dance-memory:not([hidden])) .dance-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.concert:has(.dance-memory:not([hidden])) .dance-status { text-align:center; font-weight:650; }
 @media(max-height: 38rem) {
   .dance-stage { height: clamp(3.25rem, 15dvh, 5.8rem); object-fit: cover; }
   .dance-board { height: clamp(5rem, 20dvh, 7rem); }

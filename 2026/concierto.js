@@ -47,13 +47,12 @@ function renderConcert(host, memoryDescription) {
       </div>
       <div class="dance-memory" hidden>
         <span class="art art--lola" role="img"></span>
-        <p class="dance-result"></p>
       </div>
+      <p class="dance-status" role="status"></p>
       <div class="dance-footer">
         <p class="dance-instructions">Cuando una flecha llegue al círculo, pulsa esa tecla o tócala abajo.</p>
         <button type="button" class="action dance-toggle">Bailar</button>
       </div>
-      <p class="dance-status" role="status"></p>
       <audio preload="metadata"></audio>
     </article>`;
   const find = selector => host.querySelector(selector);
@@ -110,9 +109,7 @@ function renderConcert(host, memoryDescription) {
     find('.dance-game').hidden = true;
     find('.dance-instructions').hidden = true;
     find('.dance-memory').hidden = false;
-    const result = `${hits} de ${steps.length} pasos a tiempo. Mejor racha: ${best}.`;
-    find('.dance-result').textContent = result;
-    message.textContent = 'Fin del baile. ' + result;
+    message.textContent = `${hits} de ${steps.length} pasos a tiempo. Tu mejor racha fue de ${best}.`;
     toggle.textContent = 'Volver a bailar';
     toggle.focus({ preventScroll: true });
   }
@@ -172,7 +169,7 @@ function renderConcert(host, memoryDescription) {
     cancelAnimationFrame(frame);
     toggle.textContent = 'Seguir bailando';
     call.textContent = 'En pausa';
-    message.textContent = 'Baile en pausa.';
+    message.textContent = 'Pulsa «Seguir bailando» cuando quieras volver.';
   }
   function failed() {
     if (state === 'closed') return;
