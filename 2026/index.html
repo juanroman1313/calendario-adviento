@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#751d35">
+  <meta name="description" content="Un calendario ilustrado para Mi Reina, del 1 al 12 de diciembre.">
+  <title>Doce días para Mi Reina</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23751d35'/%3E%3Cpath fill='%23fff5e6' d='M32 50 13 31a11 11 0 0 1 19-11 11 11 0 0 1 19 11Z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css?v=dibujos2">
+  <script src="pareja.js?v=dibujos2" defer></script>
+  <script src="paseo.js?v=peatones" defer></script>
+  <link rel="stylesheet" href="concierto.css?v=1">
+  <script src="concierto.js?v=retratos1" defer></script>
+  <link rel="stylesheet" href="planes.css?v=sims">
+  <link rel="stylesheet" href="excursiones.css?v=ruta">
+  <link rel="stylesheet" href="arcade.css?v=copiloto2">
+  <script src="planes.js?v=toalla" defer></script>
+  <link rel="stylesheet" href="ordenador.css?v=1">
+  <script src="ordenador.js?v=1" defer></script>
+  <script src="arcade.js?v=ruta" defer></script>
+  <script src="copiloto.js?v=copiloto2" defer></script>
+  <script src="excursiones.js?v=ruta" defer></script>
+  <script src="museo.js?v=ruta" defer></script>
+  <link rel="stylesheet" href="aficiones.css?v=series2">
+  <script src="sendero.js?v=expedicion" defer></script>
+  <script src="gimnasio.js?v=series2" defer></script>
+  <script src="plaza.js?v=1" defer></script>
+  <script src="quevedo.js?v=kassandra2" defer></script>
+  <script src="calendario.js?v=aficiones" defer></script>
+</head>
+<body>
+  <a class="skip" href="#calendario">Ir a las casillas</a>
+  <header class="masthead wrap">
+    <p class="mast-date">Diciembre 2026</p>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="titulo">
+      <div class="hero-copy">
+        <span class="title-bow art art--ribbon" aria-hidden="true"></span>
+        <h1 id="titulo"><span>Para</span> <em>Mi Reina</em></h1>
+        <p class="eyebrow"><time datetime="2023-12-12" aria-label="12 de diciembre de 2023">12.12.2023</time></p>
+      </div>
+    </section>
+
+    <section id="calendario" class="calendar wrap" aria-labelledby="tablero-titulo">
+      <header class="board-heading">
+        <h2 id="tablero-titulo">1–12 de diciembre</h2>
+        <p id="calendar-status" class="calendar-status" hidden><span class="status-dot" aria-hidden="true"></span><span id="status-copy"></span><a id="calendar-mode" href="?modo=fechas" hidden>Ver con fechas</a></p>
+      </header>
+      <div id="doors" class="doors"></div>
+      <noscript>Activa JavaScript para abrir las casillas del calendario.</noscript>
+    </section>
+  </main>
+
+  <dialog id="door-dialog" class="door-dialog" aria-labelledby="door-title" closedby="any">
+    <div class="dialog-inner">
+      <form method="dialog"><button class="close" type="submit" aria-label="Cerrar" autofocus>×</button></form>
+      <div id="door-content"></div>
+    </div>
+  </dialog>
+</body>
+</html>

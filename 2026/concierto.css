@@ -1,0 +1,42 @@
+.door-dialog:has(.concert) { width: min(32rem, calc(100% - 1rem)); }
+.door-dialog:has(.concert) .dialog-inner { padding: clamp(.8rem, 3.2vw, 1.45rem); }
+.concert .door-kicker { margin-right: 2.5rem; }
+.concert .dialog-heading { margin: .25rem 0 .1rem; }
+.dance-song { color: var(--wine); font: italic 500 1.2rem/1.25 var(--display); }
+.dance-game { margin-top: .75rem; }
+.dance-display { overflow: hidden; border: 1px solid #352133; border-radius: .65rem .65rem .35rem .35rem; background: #291e31; }
+.dance-stage { display: block; width: 100%; height: auto; }
+.dance-strip { display: flex; justify-content: space-between; min-height: 1.65rem; padding: .16rem .7rem; background: #36253c; color: #fbe8cf; border-block: 1px solid #805570; font-size: .88rem; line-height: 1.4; font-weight: 650; font-variant-numeric: tabular-nums; }
+.dance-call { color: #ffd78e; }
+.dance-board, .dance-pads { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.dance-board { height: clamp(7.8rem, 22dvh, 13rem); }
+.lane-0 { --lane: #f0a2b8; }
+.lane-1 { --lane: #98c9bc; }
+.lane-2 { --lane: #ecd086; }
+.lane-3 { --lane: #bcafe6; }
+.dance-lane { position: relative; overflow: hidden; background: linear-gradient(0deg, #3b2a42, #251e30); }
+.dance-lane + .dance-lane { border-left: 1px solid #5d425b; }
+.dance-lane::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed #c8b9cd23; }
+.dance-target, .dance-note { position: absolute; left: 50%; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: 50%; font: 700 1.45rem/1 system-ui,sans-serif; }
+.dance-target { bottom: .4rem; transform: translateX(-50%); border: 2px solid var(--lane); color: var(--lane); }
+.dance-note { top: 0; color: #2b2030; background: var(--lane); border: 2px solid #fff4da; box-shadow: 0 3px 0 #211b32; will-change: transform; }
+.dance-pads { gap: .3rem; margin-top: .35rem; }
+.dance-pad { min-height: 2.85rem; padding: 0; border: 1px solid #5f384f; border-bottom-width: 3px; border-radius: .4rem; background: var(--lane); color: #342438; touch-action: manipulation; user-select: none; font: 700 1.55rem/1 system-ui,sans-serif; }
+.dance-pad:active { translate: 0 1px; }
+.dance-footer { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-top: .8rem; }
+.dance-instructions { max-width: 33ch; font-size: .92rem; line-height: 1.35; }
+.dance-status:empty { display: none; }
+.dance-status { margin-top: .5rem; color: var(--wine); font-size: .9rem; }
+.dance-memory { text-align: center; }
+.dance-memory .art { width: min(17rem, 75%, 42dvh); margin: .4rem auto; }
+.dance-result { font-weight: 650; }
+.concert:has(.dance-memory:not([hidden])) .dance-footer { justify-content: center; }
+.concert:has(.dance-memory:not([hidden])) .dance-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media(max-height: 38rem) {
+  .dance-stage { height: clamp(3.25rem, 15dvh, 5.8rem); object-fit: cover; }
+  .dance-board { height: clamp(5rem, 20dvh, 7rem); }
+  .concert .dialog-heading { font-size: 1.9rem; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .dance-pad:active { translate: none; }
+}

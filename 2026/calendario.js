@@ -1,0 +1,368 @@
+const year = 2026;
+const dayLength = 24 * 60 * 60 * 1000;
+const forceDates = new URLSearchParams(location.search).get('modo') === 'fechas';
+
+const days = [
+  {
+    paper: 'red', art: 'market', label: 'Los puestos de Málaga',
+    description: 'Los dos de negro en nuestra primera cita, con el puesto y la guirnalda de luces detrás.',
+  },
+  { paper: 'pink', art: 'towel', label: 'La toalla' },
+  {
+    paper: 'green', art: 'quevedo', label: 'Quevedo',
+    description: 'Un beso durante nuestro primer concierto, con las camisetas amarillas.',
+  },
+  { paper: 'cream', art: 'computer', label: '¿Me instalas Los Sims?' },
+  {
+    paper: 'berry', art: 'zoo', label: 'Otra vez al zoo',
+    description: 'Los dos con la gorra hacia atrás, junto al agua del zoo.',
+  },
+  { paper: 'mint', art: 'wheel', label: '¡La otra derecha!' },
+  { paper: 'cream', art: 'boots', label: 'Senderismo · Hasta la cima' },
+  {
+    paper: 'mint', art: 'granada', label: 'Parque de las Ciencias',
+    description: 'Los dos con el tigre de la exposición al fondo, en Granada.',
+  },
+  {
+    paper: 'pink', art: 'lola', label: 'Lola Índigo',
+    description: 'Nuestro selfie delante del escenario, con sus arcos al fondo.',
+  },
+  { paper: 'green', art: 'weights', label: 'Gym · Una serie juntos' },
+  {
+    paper: 'berry', art: 'eli', label: 'Con Eli',
+    description: 'Dos manos adultas sostienen una mano pequeña.',
+  },
+  { paper: 'gold', art: 'envelope', label: 'Nuestro aniversario' },
+];
+
+const tracks = ['Percusión', 'Bajo', 'Guitarra', 'Voz'];
+const icons = {
+  lock: '<rect x="4.5" y="7.5" width="9" height="7.5" rx="1.5"/><path d="M6.5 7.5V5.6a2.5 2.5 0 0 1 5 0v1.9m-2.5 3v2"/>',
+  open: '<rect x="4.5" y="7.5" width="9" height="7.5" rx="1.5"/><path d="M6.5 7.5V5.6a2.5 2.5 0 0 1 4.4-1.6M9 10.5v2"/>',
+};
+
+const doors = document.querySelector('#doors');
+const dialog = document.querySelector('#door-dialog');
+const content = document.querySelector('#door-content');
+const status = document.querySelector('#calendar-status');
+const statusCopy = document.querySelector('#status-copy');
+const modeLink = document.querySelector('#calendar-mode');
+let stopGame;
+
+function dateForDay(day) {
+  // The dates on this calendar are all in December, when Madrid is UTC+1.
+  return Date.UTC(year, 11, day, -1);
+}
+
+function calendarDay(now) {
+  const day = Math.floor((now - dateForDay(1)) / dayLength) + 1;
+  return Math.min(days.length + 1, Math.max(0, day));
+}
+
+function testingCalendar(now) {
+  return !forceDates && now < dateForDay(1);
+}
+
+const tiles = days.map(({ paper, art, description }, index) => {
+  const day = index + 1;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `door paper--${paper}`;
+  button.style.gridArea = `d${day}`;
+  button.classList.toggle('door--feature', day === 1 || day === days.length);
+  button.classList.toggle('door--memory', Boolean(description));
+  button.innerHTML = `
+    <span class="door-date" aria-hidden="true">${day}</span>
+    <span class="door-state" aria-hidden="true"></span>
+    <span class="art art--${art}" aria-hidden="true"></span>
+  `;
+  button.addEventListener('click', () => openDoor(day));
+  doors.append(button);
+  return button;
+});
+
+function updateDoors(today, testing) {
+  tiles.forEach((tile, index) => {
+    const day = index + 1;
+    const label = days[index].label;
+    const isOpen = testing || day === today;
+    const state = testing ? 'abierta para probar' : isOpen ? 'disponible hoy' : day < today ? 'fecha pasada' : 'aún cerrada';
+    tile.disabled = !isOpen;
+    tile.setAttribute('aria-label', `${day} de diciembre${label ? `, ${label}` : ''}, ${state}`);
+    tile.classList.toggle('is-today', day === today);
+    const icon = tile.querySelector('.door-state');
+    icon.innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true">${isOpen ? icons.open : icons.lock}</svg>`;
+  });
+}
+
+function countdown(now) {
+  const minutes = Math.ceil((dateForDay(1) - now) / 60000);
+  const daysLeft = Math.floor(minutes / 1440);
+  const hours = Math.floor(minutes % 1440 / 60);
+  const remainder = minutes % 60;
+  if (daysLeft > 0) {
+    return `La primera se abre en ${daysLeft} ${daysLeft === 1 ? 'día' : 'días'} y ${hours} h`;
+  }
+  return `La primera se abre en ${hours} h y ${remainder} min`;
+}
+
+let lastDateState;
+let refreshTimer;
+function refreshCalendar() {
+  const now = Date.now();
+  const today = calendarDay(now);
+  const testing = testingCalendar(now);
+  const dateState = testing ? 'test' : today;
+  if (lastDateState !== dateState) {
+    updateDoors(today, testing);
+    lastDateState = dateState;
+    modeLink.hidden = today !== 0;
+    modeLink.href = testing ? '?modo=fechas' : './';
+    modeLink.textContent = testing ? 'Ver con fechas' : 'Volver a pruebas';
+  }
+  clearTimeout(refreshTimer);
+  if (testing) {
+    statusCopy.textContent = 'Modo de prueba';
+  } else if (today === 0) {
+    statusCopy.textContent = countdown(now);
+  } else if (today <= days.length) {
+    statusCopy.textContent = `Hoy puedes abrir la casilla ${today}`;
+  } else {
+    statusCopy.textContent = 'El calendario ha terminado';
+  }
+  if (today <= days.length) {
+    refreshTimer = setTimeout(refreshCalendar, Math.min(30000, dateForDay(today + 1) - now));
+  }
+  status.hidden = false;
+}
+
+function note(title, { day, art, description, message } = {}) {
+  const article = document.createElement('article');
+  article.className = 'note';
+  if (day) {
+    const date = document.createElement('p');
+    date.className = 'door-kicker';
+    date.textContent = `${day} de diciembre`;
+    article.append(date);
+  }
+  const heading = document.createElement('h2');
+  heading.id = 'door-title';
+  heading.className = 'dialog-heading';
+  heading.textContent = title;
+  article.append(heading);
+  if (art) {
+    const artwork = document.createElement('span');
+    artwork.className = `art art--${art}`;
+    if (description) {
+      artwork.setAttribute('role', 'img');
+      artwork.setAttribute('aria-label', description);
+    } else {
+      artwork.setAttribute('aria-hidden', 'true');
+    }
+    article.append(artwork);
+  }
+  if (message) {
+    const copy = document.createElement('p');
+    copy.className = 'note-message';
+    copy.textContent = message;
+    article.append(copy);
+  }
+  content.replaceChildren(article);
+}
+
+function endGame() {
+  stopGame?.();
+  stopGame = undefined;
+}
+
+dialog.addEventListener('close', () => {
+  if (dialog.open) return;
+  endGame();
+  content.querySelector('audio')?.pause();
+});
+
+function openDoor(day) {
+  const now = Date.now();
+  if (!testingCalendar(now) && day !== calendarDay(now)) {
+    refreshCalendar();
+    return;
+  }
+  endGame();
+  content.querySelector('audio')?.pause();
+  const { label, art, description } = days[day - 1];
+  if (day === 1) {
+    stopGame = renderMarketRunner(content, () => {
+      endGame();
+      note('Nuestra primera cita', { day, art, description, message: 'Allí empezó lo nuestro.' });
+      const title = content.querySelector('#door-title');
+      title.tabIndex = -1;
+      dialog.scrollTop = 0;
+      title.focus({ preventScroll: true });
+    });
+  } else if (day === 2) {
+    stopGame = renderTowel(content);
+  } else if (day === 3) {
+    stopGame = renderQuevedo(content);
+  } else if (day === 4) {
+    stopGame = renderComputer(content);
+  } else if (day === 5) {
+    stopGame = renderZooCamera(content);
+  } else if (day === 6) {
+    stopGame = renderCopilot(content);
+  } else if (day === 7) {
+    stopGame = renderHike(content);
+  } else if (day === 8) {
+    stopGame = renderTigerChase(content);
+  } else if (day === 11) {
+    stopGame = renderEli(content);
+  } else if (day === 9) {
+    stopGame = renderConcert(content, description);
+  } else if (day === 10) {
+    stopGame = renderGym(content);
+  } else if (day === days.length) {
+    renderMusic();
+  } else if (label) {
+    note(label, { day, art, description });
+  } else {
+    note(`${day} de diciembre`, { art });
+  }
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  if (day === 1) content.querySelector('.runner-action').focus();
+  if (day === 9) content.querySelector('.dance-toggle').focus({ preventScroll: true });
+}
+
+function renderMusic() {
+  content.innerHTML = `
+    <div class="music">
+      <p class="door-kicker">12 de diciembre</p>
+      <h2 id="door-title" class="dialog-heading">Adivina la canción</h2>
+      <p>Empieza con la percusión. Si te hace falta, añade otra pista.</p>
+      <div class="music-player">
+        <button class="action audio-toggle" type="button">Escuchar pista</button>
+        <progress max="1" value="0" aria-label="Reproducción de la pista"></progress>
+        <audio preload="none" hidden></audio>
+      </div>
+      <ol class="tracklist" aria-label="Instrumentos"></ol>
+      <form class="answer">
+        <label for="guess">¿Qué canción es?</label>
+        <div class="answer-controls">
+          <input id="guess" name="guess" type="text" placeholder="Título de la canción" required autocomplete="off">
+          <button class="action" type="submit">Probar</button>
+        </div>
+      </form>
+      <p class="feedback" role="status"></p>
+      <div class="secondary-actions">
+        <button class="text-action next-track" type="button">Añadir instrumento</button>
+      </div>
+    </div>
+  `;
+  const trackList = content.querySelector('.tracklist');
+  const feedback = content.querySelector('.feedback');
+  const next = content.querySelector('.next-track');
+  const guess = content.querySelector('#guess');
+  const player = content.querySelector('audio');
+  const listen = content.querySelector('.audio-toggle');
+  const playback = content.querySelector('progress');
+  let stage = 1;
+  let playbackRequest = 0;
+
+  function updatePlayback() {
+    listen.textContent = player.paused || player.ended ? 'Escuchar pista' : 'Pausar';
+    playback.value = Number.isFinite(player.duration) && player.duration > 0
+      ? player.currentTime / player.duration
+      : 0;
+  }
+
+  for (const event of ['playing', 'pause', 'ended', 'timeupdate']) {
+    player.addEventListener(event, updatePlayback);
+  }
+  listen.addEventListener('click', async () => {
+    const request = ++playbackRequest;
+    if (!player.paused) {
+      player.pause();
+      return;
+    }
+    feedback.textContent = '';
+    try {
+      await player.play();
+    } catch (error) {
+      if (request === playbackRequest && error.name !== 'AbortError' && dialog.open) {
+        feedback.textContent = 'No se ha podido reproducir la pista. Prueba otra vez.';
+      }
+    }
+  });
+
+  function showTracks() {
+    trackList.innerHTML = tracks.map((instrument, index) => {
+      const enabled = index < stage;
+      return `<li class="track${enabled ? ' is-on' : ''}">
+        <span class="track-symbol" aria-hidden="true">${enabled ? '♪' : '·'}</span>
+        <span>${instrument}</span><span class="track-state">${enabled ? 'En la mezcla' : 'Por añadir'}</span>
+      </li>`;
+    }).join('');
+    next.disabled = stage === tracks.length;
+    next.textContent = stage >= tracks.length - 1 ? 'Añadir voz' : 'Añadir instrumento';
+    playbackRequest += 1;
+    player.pause();
+    player.src = `audio/mezcla-${stage}.wav`;
+    listen.textContent = 'Escuchar pista';
+    playback.value = 0;
+  }
+
+  function addTrack() {
+    if (stage === tracks.length) return false;
+    stage += 1;
+    showTracks();
+    return true;
+  }
+
+  next.addEventListener('click', () => {
+    if (addTrack()) {
+      feedback.textContent = `Se ha añadido ${tracks[stage - 1].toLowerCase()}.`;
+      if (next.disabled) guess.focus();
+    }
+  });
+  content.querySelector('.answer').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const answer = guess.value.normalize('NFD').replace(/\p{Diacritic}/gu, '')
+      .toLocaleLowerCase('es').replace(/[^a-z]+/g, ' ').trim().replace(/\s+(?:de\s+)?estopa$/, '');
+    if (answer === 'tu calorro') {
+      playbackRequest += 1;
+      player.pause();
+      revealGift();
+      return;
+    }
+    feedback.textContent = addTrack()
+      ? `Prueba otra vez. Se ha añadido ${tracks[stage - 1].toLowerCase()}.`
+      : 'Prueba con otro título.';
+    guess.select();
+  });
+  showTracks();
+}
+
+function revealGift() {
+  content.innerHTML = `
+    <div class="music">
+      <p class="gift-kicker">Nuestro aniversario · 12 de diciembre</p>
+      <h2 id="door-title" class="dialog-heading" tabindex="-1">¡Era Tu calorro!</h2>
+      <div class="ticket">
+        <div class="ticket-main">
+          <span class="art art--envelope" aria-hidden="true"></span>
+          <p class="ticket-date"><time datetime="2027-06-26">Sábado 26 de junio de 2027</time></p>
+          <p class="ticket-artist">Estopa</p>
+          <p class="ticket-venue">Estadio La Cartuja · Sevilla</p>
+        </div>
+        <p class="ticket-stub">Para Mi Reina</p>
+      </div>
+      <a class="track-original" href="https://music.apple.com/es/song/1643711551" target="_blank" rel="noopener">Escuchar la grabación de Estopa</a>
+    </div>
+  `;
+  dialog.scrollTop = 0;
+  content.querySelector('#door-title').focus();
+}
+
+refreshCalendar();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshCalendar();
+});
