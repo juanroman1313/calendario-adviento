@@ -201,7 +201,10 @@ function startDay(day, guide, keyboard) {
   if (day === 1) {
     stopGame = renderMarketRunner(content, () => {
       endGame();
-      note('Nuestra primera cita', { day, art, description, message: 'Allí empezó lo nuestro.' });
+      note('Nuestra primera cita', {
+        day, art, description,
+        message: 'Todavía me acuerdo perfectamente de aquel día que ibamos con un pquito de miedo por si nos veia alguien, parece que fue ayer y te amo muchísimo más que ese día porque cada día que pasa te amo mucho más',
+      });
       const title = content.querySelector('#door-title');
       title.tabIndex = -1;
       dialog.scrollTop = 0;
