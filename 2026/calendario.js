@@ -5,7 +5,7 @@ const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostn
 
 const days = [
   {
-    paper: 'red', art: 'market', label: 'Los puestos de Málaga',
+    paper: 'red', art: 'market', label: 'Nuestra primera cita',
     description: 'Los dos de negro en nuestra primera cita, con el puesto y la guirnalda de luces detrás.',
   },
   { paper: 'pink', art: 'towel', label: 'La toalla' },
@@ -133,7 +133,7 @@ function refreshCalendar() {
   status.hidden = false;
 }
 
-function note(title, { day, art, description, message } = {}) {
+function note(title, { day, art, description, message, onReplay } = {}) {
   const article = document.createElement('article');
   article.className = 'note';
   if (day) {
@@ -145,6 +145,7 @@ function note(title, { day, art, description, message } = {}) {
   const heading = document.createElement('h2');
   heading.id = 'door-title';
   heading.className = 'dialog-heading';
+  heading.tabIndex = -1;
   heading.textContent = title;
   article.append(heading);
   if (art) {
@@ -164,7 +165,17 @@ function note(title, { day, art, description, message } = {}) {
     copy.textContent = message;
     article.append(copy);
   }
+  if (onReplay) {
+    const replay = document.createElement('button');
+    replay.type = 'button';
+    replay.className = 'text-action';
+    replay.textContent = 'Volver a jugar';
+    replay.addEventListener('click', onReplay, { once: true });
+    article.append(replay);
+  }
   content.replaceChildren(article);
+  dialog.scrollTop = 0;
+  heading.focus({ preventScroll: true });
 }
 
 function endGame() {
@@ -197,17 +208,20 @@ function startDay(day, guide, keyboard) {
   if (day === 1) {
     stopGame = renderMarketRunner(content, () => {
       endGame();
-      note('Nuestra primera cita', {
+      note(label, {
         day, art, description,
         message: 'Todavía me acuerdo perfectamente de aquel día que ibamos con un pquito de miedo por si nos veia alguien, parece que fue ayer y te amo muchísimo más que ese día porque cada día que pasa te amo mucho más',
       });
-      const title = content.querySelector('#door-title');
-      title.tabIndex = -1;
-      dialog.scrollTop = 0;
-      title.focus({ preventScroll: true });
     });
   } else if (day === 2) {
-    stopGame = renderTowel(content);
+    stopGame = renderTowel(content, () => {
+      endGame();
+      note('Para Mi Reina', {
+        day,
+        message: 'Me siento muy querido por ti, aunque a veces se me olviden cosas o te saque de quicio, te amo con toda mi alma y quiero que seas mi esposa cuanto antes',
+        onReplay: () => startDay(day, guide, false),
+      });
+    });
   } else if (day === 3) {
     stopGame = renderQuevedo(content);
   } else if (day === 4) {

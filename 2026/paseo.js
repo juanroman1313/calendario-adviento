@@ -29,7 +29,7 @@ function renderMarketRunner(host, onFinish) {
   host.innerHTML = `
     <section class="runner" aria-labelledby="door-title">
       <p class="door-kicker">1 de diciembre</p>
-      <h2 id="door-title" class="dialog-heading">Los puestos de Málaga</h2>
+      <h2 id="door-title" class="dialog-heading">Nuestra primera cita</h2>
       <p id="runner-instructions" class="runner-instructions">Toca el dibujo para saltar justo antes del obstáculo.</p>
       <canvas class="runner-scene" width="${width}" height="${height}" role="img" aria-label="Corremos de la mano por los puestos de Málaga."></canvas>
       <div class="runner-controls">

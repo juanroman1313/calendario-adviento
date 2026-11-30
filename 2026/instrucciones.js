@@ -1,8 +1,8 @@
 const gameGuides = [
   {
-    title: 'Los puestos de Málaga', opening: 'Nuestra primera cita',
+    title: 'Nuestra primera cita',
     moves: [
-      ['El paseo', 'Los dos corremos de la mano. Toca el dibujo o pulsa <kbd>↑</kbd> un poco antes de cada obstáculo. Espera a tocar el suelo para saltar otra vez. Hay que llegar al último puesto.'],
+      ['El paseo', 'Corremos de la mano por los puestos de Málaga. Toca el dibujo o pulsa <kbd>↑</kbd> un poco antes de cada obstáculo. Espera a tocar el suelo para saltar otra vez. Hay que llegar al último puesto.'],
     ],
     button: 'Correr de la mano', start: '.runner-action',
   },
@@ -110,7 +110,7 @@ function renderGameGuide(host, day, tile, begin) {
       <div><p class="door-kicker">${day} de diciembre</p>
         <h2 class="dialog-heading" id="door-title" tabindex="-1">${guide.title}</h2></div>
     </header>
-    <p class="guide-opening">${guide.opening}</p>
+    ${guide.opening ? `<p class="guide-opening">${guide.opening}</p>` : ''}
     <h3 class="guide-how">Cómo se juega</h3>
     <dl class="guide-moves">${guide.moves.map(([verb, text]) =>
       `<div><dt>${verb}</dt><dd>${text}</dd></div>`).join('')}</dl>

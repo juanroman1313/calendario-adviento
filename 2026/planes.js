@@ -13,7 +13,7 @@ function bindListeningKeys(field, listen, clue) {
   });
 }
 
-function renderTowel(host) {
+function renderTowel(host, onFinish) {
   const passes = [
     { name: 'Desde el cesto', x: 12.4, y: 75.1, speed: 1550, margin: .085 },
     { name: 'Por encima del tendedero', x: 17.5, y: 76, speed: 1420, margin: .072, rack: 43 },
@@ -99,7 +99,6 @@ function renderTowel(host) {
     updateHeight();
     position(pass.x, pass.y, -12);
     button.textContent = 'Lanzar la toalla';
-    message.classList.remove('note-message');
     message.textContent = passIndex === 0 ? 'Lanza cuando la aguja entre en la franja verde.'
       : 'Ajusta los puntos del recorrido y lanza cuando la aguja esté en verde.';
   }
@@ -115,10 +114,8 @@ function renderTowel(host) {
       button.textContent = 'Siguiente pase';
       message.textContent = '¡La tengo! Ahora, ' + passes[passIndex + 1].name.toLocaleLowerCase('es') + '.';
     } else {
-      state = 'won';
-      button.textContent = 'Volver a jugar';
-      message.classList.add('note-message');
-      message.textContent = 'Me siento muy querido por ti, aunque a veces se me olviden cosas o te saque de quicio, te amo con toda mi alma y quiero que seas mi esposa cuanto antes';
+      onFinish();
+      return;
     }
     if (document.activeElement === document.body || document.activeElement === host.closest('dialog')) {
       button.focus({preventScroll:true});
@@ -157,7 +154,6 @@ function renderTowel(host) {
       path.hidden = true;
       button.textContent = 'En el aire'; message.textContent = '';
     } else {
-      if (state === 'won') { passIndex = 0; height = 2; misses = 0; }
       if (state === 'caught') { passIndex++; misses = 0; }
       startPass();
     }
