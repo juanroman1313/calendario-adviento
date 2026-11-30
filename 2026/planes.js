@@ -47,7 +47,8 @@ function renderTowel(host) {
     state = hit ? 'won' : 'ready';
     button.disabled = false;
     button.textContent = hit ? 'Volver a jugar' : 'Probar otra vez';
-    message.textContent = hit ? '¡La tengo! Gracias, Mi Reina.'
+    message.classList.toggle('note-message', hit);
+    message.textContent = hit ? 'Me siento muy querido por ti, aunque a veces se me olviden cosas o te saque de quicio, te amo con toda mi alma y quiero que seas mi esposa cuanto antes'
       : power < target ? 'Se ha quedado en la alfombrilla. Tira un poco más fuerte.'
         : '¡Por encima de mi mano! Prueba con menos fuerza.';
     if (!hit) { misses++; setZone(); }
@@ -80,6 +81,7 @@ function renderTowel(host) {
     } else if (state !== 'flying') {
       state = 'aiming'; power = 0; needle.style.left = '0%';
       button.textContent = 'Lanzar la toalla';
+      message.classList.remove('note-message');
       message.textContent = 'Espera a la franja verde y pulsa para lanzar.';
       position(start.x, start.y, -12);
     } else return;
