@@ -6,6 +6,7 @@ function renderMarketRunner(host, onFinish) {
   const playerX = 118;
   const pace = 232;
   const finish = 5150;
+  const remarks = ['me gusta eso', 'puta navidad', 'uy que mono', '¿Te lo compro?'];
   const obstacles = [
     { at: 775, type: 'crate', width: 39, height: 33 },
     { at: 1305, type: 'shopper', pose: 0, width: 43, height: 87 },
@@ -31,7 +32,12 @@ function renderMarketRunner(host, onFinish) {
       <p class="door-kicker">1 de diciembre</p>
       <h2 id="door-title" class="dialog-heading">Nuestra primera cita</h2>
       <p id="runner-instructions" class="runner-instructions">Toca el dibujo para saltar justo antes del obstáculo.</p>
-      <canvas class="runner-scene" width="${width}" height="${height}" role="img" aria-label="Corremos de la mano por los puestos de Málaga."></canvas>
+      <div class="runner-stage">
+        <div class="runner-world">
+          <canvas class="runner-scene" width="${width}" height="${height}" role="img" aria-label="Corremos de la mano por los puestos de Málaga."></canvas>
+          <p class="runner-speech" role="status" aria-label="Mi Reina" hidden></p>
+        </div>
+      </div>
       <div class="runner-controls">
         <div class="runner-progress">
           <progress max="100" value="0" aria-label="Progreso del paseo"></progress>
@@ -48,6 +54,7 @@ function renderMarketRunner(host, onFinish) {
   const action = host.querySelector('.runner-action');
   const bar = host.querySelector('progress');
   const message = host.querySelector('.runner-feedback');
+  const speech = host.querySelector('.runner-speech');
   const events = new AbortController();
   const { signal } = events;
   const shoppers = new Image();
@@ -63,6 +70,21 @@ function renderMarketRunner(host, onFinish) {
   let verticalSpeed = 0;
   let lastFrame;
   let frame;
+  let nextRemarkAt = 0;
+
+  function updateSpeech() {
+    if (distance >= nextRemarkAt) {
+      if (speech.hidden) {
+        speech.hidden = false;
+        speech.textContent = remarks[Math.floor(Math.random() * remarks.length)];
+        nextRemarkAt = distance + pace * (1.9 + Math.random() * .7);
+      } else {
+        speech.hidden = true;
+        nextRemarkAt = distance + pace * (.65 + Math.random() * 1.15);
+      }
+    }
+    if (!speech.hidden) speech.style.bottom = (height - street + 116 + lift) / height * 100 + '%';
+  }
 
   function box(x, y, w, h, fill) {
     pen.fillStyle = fill;
@@ -237,6 +259,7 @@ function renderMarketRunner(host, onFinish) {
 
   function resizeScene() {
     width = narrowScreen.matches ? 540 : 720;
+    speech.style.left = (playerX + 4) / width * 100 + '%';
     const density = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
@@ -268,6 +291,7 @@ function renderMarketRunner(host, onFinish) {
     });
     if (hit) {
       running = false;
+      speech.hidden = true;
       message.textContent = hit.type === 'shopper' ? 'Se ha parado delante del puesto. Prueba a saltar un poco antes.' : 'Habéis tropezado.';
       action.textContent = 'Volver a empezar';
       action.focus({ preventScroll: true });
@@ -279,6 +303,7 @@ function renderMarketRunner(host, onFinish) {
       onFinish();
       return;
     }
+    updateSpeech();
     draw();
     frame = requestAnimationFrame(frameStep);
   }
@@ -289,6 +314,8 @@ function renderMarketRunner(host, onFinish) {
     lastFrame = undefined;
     verticalSpeed = 0;
     running = true;
+    speech.hidden = true;
+    nextRemarkAt = pace * (.35 + Math.random() * .55);
     action.textContent = 'Saltar';
     message.textContent = '';
     bar.value = 0;
@@ -297,7 +324,7 @@ function renderMarketRunner(host, onFinish) {
   }
 
   action.addEventListener('click', () => (running ? jump() : start()), { signal });
-  canvas.addEventListener('pointerdown', jump, { signal });
+  host.querySelector('.runner-stage').addEventListener('pointerdown', jump, { signal });
   host.closest('dialog').addEventListener('keydown', event => {
     if (!running || (event.code !== 'Space' && event.key !== 'ArrowUp')) return;
     if (event.code === 'Space' && event.target?.closest('button')) return;

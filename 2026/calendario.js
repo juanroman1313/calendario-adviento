@@ -7,8 +7,12 @@ const days = [
   {
     paper: 'red', art: 'market', label: 'Nuestra primera cita',
     description: 'Los dos de negro en nuestra primera cita, con el puesto y la guirnalda de luces detrás.',
+    dedication: 'Todavía me acuerdo perfectamente de aquel día que ibamos con un pquito de miedo por si nos veia alguien, parece que fue ayer y te amo muchísimo más que ese día porque cada día que pasa te amo mucho más',
   },
-  { paper: 'pink', art: 'towel', label: 'La toalla' },
+  {
+    paper: 'pink', art: 'towel', label: 'La toalla',
+    dedication: 'Me siento muy querido por ti, aunque a veces se me olviden cosas o te saque de quicio, te amo con toda mi alma y quiero que seas mi esposa cuanto antes',
+  },
   {
     paper: 'green', art: 'quevedo', label: 'Quevedo',
     description: 'Un beso durante nuestro primer concierto, con las camisetas amarillas.',
@@ -204,24 +208,18 @@ function openDoor(day) {
 }
 
 function startDay(day, guide, keyboard) {
-  const { label, art, description } = days[day - 1];
+  const { label, art, description, dedication } = days[day - 1];
+  function showDedication() {
+    endGame();
+    note('Para Mi Reina', {
+      day, message: dedication,
+      onReplay: () => startDay(day, guide, false),
+    });
+  }
   if (day === 1) {
-    stopGame = renderMarketRunner(content, () => {
-      endGame();
-      note(label, {
-        day, art, description,
-        message: 'Todavía me acuerdo perfectamente de aquel día que ibamos con un pquito de miedo por si nos veia alguien, parece que fue ayer y te amo muchísimo más que ese día porque cada día que pasa te amo mucho más',
-      });
-    });
+    stopGame = renderMarketRunner(content, showDedication);
   } else if (day === 2) {
-    stopGame = renderTowel(content, () => {
-      endGame();
-      note('Para Mi Reina', {
-        day,
-        message: 'Me siento muy querido por ti, aunque a veces se me olviden cosas o te saque de quicio, te amo con toda mi alma y quiero que seas mi esposa cuanto antes',
-        onReplay: () => startDay(day, guide, false),
-      });
-    });
+    stopGame = renderTowel(content, showDedication);
   } else if (day === 3) {
     stopGame = renderQuevedo(content);
   } else if (day === 4) {

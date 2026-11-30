@@ -232,15 +232,26 @@ p, h1, h2 { margin: 0; }
 .runner .door-kicker { padding-inline-end: 2.75rem; }
 .runner .dialog-heading { margin-block-end: .5rem; text-wrap: balance; }
 .runner-instructions { margin-block-end: .8rem; }
-.runner-scene {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: auto;
+.runner-stage {
+  overflow: hidden;
+  padding-top: 1.8rem;
   border-radius: .45rem;
   border: 1px solid var(--wine);
   background: #293747;
   touch-action: manipulation;
+}
+.runner-world { position: relative; }
+.runner-scene { display: block; width: 100%; height: auto; }
+.runner-speech {
+  position: absolute; transform: translateX(-1rem); pointer-events: none;
+  margin: 0; padding: .25em .65em; border: 2px solid #492d37; border-radius: .85rem;
+  background: var(--cream-light); color: var(--wine-ink);
+  font: 650 clamp(.85rem, 2vw, 1.05rem)/1.2 var(--body); white-space: nowrap;
+}
+.runner-speech::after {
+  content: ''; position: absolute; left: .7rem; bottom: -.37rem;
+  width: .56rem; height: .56rem; transform: rotate(45deg);
+  background: inherit; border-right: 2px solid #492d37; border-bottom: 2px solid #492d37;
 }
 .runner-controls {
   display: grid;
