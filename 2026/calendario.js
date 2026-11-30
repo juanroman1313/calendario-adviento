@@ -1,6 +1,7 @@
 const year = 2026;
 const dayLength = 24 * 60 * 60 * 1000;
-const forceDates = new URLSearchParams(location.search).get('modo') === 'fechas';
+const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  && new URLSearchParams(location.search).get('modo') === 'pruebas';
 
 const days = [
   {
@@ -45,8 +46,6 @@ const doors = document.querySelector('#doors');
 const dialog = document.querySelector('#door-dialog');
 const content = document.querySelector('#door-content');
 const status = document.querySelector('#calendar-status');
-const statusCopy = document.querySelector('#status-copy');
-const modeLink = document.querySelector('#calendar-mode');
 let stopGame;
 
 function dateForDay(day) {
@@ -59,8 +58,8 @@ function calendarDay(now) {
   return Math.min(days.length + 1, Math.max(0, day));
 }
 
-function testingCalendar(now) {
-  return !forceDates && now < dateForDay(1);
+function canOpenDay(day, today) {
+  return day >= 1 && day <= days.length && (localPreview || day <= today);
 }
 
 const tiles = days.map(({ paper, art, description }, index) => {
@@ -81,17 +80,17 @@ const tiles = days.map(({ paper, art, description }, index) => {
   return button;
 });
 
-function updateDoors(today, testing) {
+function updateDoors(today) {
   tiles.forEach((tile, index) => {
     const day = index + 1;
     const label = days[index].label;
-    const isOpen = testing || day === today;
-    const state = testing ? 'abierta para probar' : isOpen ? 'disponible hoy' : day < today ? 'fecha pasada' : 'aún cerrada';
+    const isOpen = canOpenDay(day, today);
+    const state = isOpen ? 'abierta' : 'aún cerrada';
     tile.disabled = !isOpen;
     tile.setAttribute('aria-label', `${day} de diciembre${label ? `, ${label}` : ''}, ${state}`);
-    tile.classList.toggle('is-today', day === today);
+    tile.classList.toggle('is-today', day === today && !localPreview);
     const icon = tile.querySelector('.door-state');
-    icon.hidden = testing;
+    icon.hidden = localPreview;
     icon.innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true">${isOpen ? icons.open : icons.lock}</svg>`;
   });
 }
@@ -112,26 +111,23 @@ let refreshTimer;
 function refreshCalendar() {
   const now = Date.now();
   const today = calendarDay(now);
-  const testing = testingCalendar(now);
-  const dateState = testing ? 'test' : today;
-  if (lastDateState !== dateState) {
-    updateDoors(today, testing);
-    lastDateState = dateState;
-    modeLink.hidden = today !== 0;
-    modeLink.href = testing ? '?modo=fechas' : './';
-    modeLink.textContent = testing ? 'Ver por fechas' : 'Probar las casillas';
+  if (lastDateState !== today) {
+    updateDoors(today);
+    lastDateState = today;
   }
   clearTimeout(refreshTimer);
-  if (testing) {
-    statusCopy.textContent = 'Hoy puedes probar las doce casillas.';
+  if (localPreview) {
+    status.textContent = 'Prueba local · Las doce casillas están abiertas.';
   } else if (today === 0) {
-    statusCopy.textContent = countdown(now);
-  } else if (today <= days.length) {
-    statusCopy.textContent = `Hoy puedes abrir la casilla ${today}`;
+    status.textContent = countdown(now);
+  } else if (today === 1) {
+    status.textContent = 'Ya puedes abrir la primera casilla.';
+  } else if (today < days.length) {
+    status.textContent = `Puedes abrir las casillas del 1 al ${today}.`;
   } else {
-    statusCopy.textContent = 'El calendario ha terminado';
+    status.textContent = 'Ya puedes abrir las doce casillas.';
   }
-  if (today <= days.length) {
+  if (!localPreview && today <= days.length) {
     refreshTimer = setTimeout(refreshCalendar, Math.min(30000, dateForDay(today + 1) - now));
   }
   status.hidden = false;
@@ -184,7 +180,7 @@ dialog.addEventListener('close', () => {
 
 function openDoor(day) {
   const now = Date.now();
-  if (!testingCalendar(now) && day !== calendarDay(now)) {
+  if (!canOpenDay(day, calendarDay(now))) {
     refreshCalendar();
     return;
   }

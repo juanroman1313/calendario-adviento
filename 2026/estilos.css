@@ -98,9 +98,7 @@ p, h1, h2 { margin: 0; }
 .calendar { padding-block-end: 2rem; }
 .board-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; padding-block: .9rem .8rem; border-top: 1px solid var(--line); }
 .board-heading h2 { font: 500 clamp(1.35rem, 3vw, 1.75rem)/1.12 var(--display); letter-spacing: -.045em; text-wrap:balance; }
-.calendar-status { display: flex; flex-wrap:wrap; align-items: baseline; gap:.25rem .5rem; color: var(--rose-muted); font-size: .875rem; font-weight: 600; }
-.calendar-status a { padding-inline-start: .55rem; border-inline-start: 1px solid var(--line); color: var(--cream-light); text-underline-offset: .18rem; }
-#status-copy { font-variant-numeric: tabular-nums; }
+.calendar-status { color: var(--rose-muted); font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .doors {
   display: grid;

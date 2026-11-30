@@ -1,13 +1,13 @@
 const gameGuides = [
   {
-    title: 'Los puestos de Málaga', opening: '¿Te acuerdas de los puestos de Málaga? Tú y yo de negro, los dos de la mano.',
+    title: 'Los puestos de Málaga', opening: 'Nuestra primera cita',
     moves: [
       ['El paseo', 'Los dos corremos de la mano. Toca el dibujo o pulsa <kbd>↑</kbd> un poco antes de cada obstáculo. Espera a tocar el suelo para saltar otra vez. Hay que llegar al último puesto.'],
     ],
     button: 'Correr de la mano', start: '.runner-action',
   },
   {
-    title: '¿Me pasas la toalla?', opening: 'Cariño, ¿me pasas mi toalla? La blanca con la franja ancha amarilla. Otra vez me la he dejado fuera.',
+    title: '¿Me pasas la toalla?', opening: '¿Cuantas veces se me habrá olvidado la toalla? Jeje',
     moves: [
       ['El lanzamiento', 'Al empezar se mueve la aguja. Cuando entre en la franja verde, toca el dibujo o pulsa <kbd>Espacio</kbd> para que la toalla llegue hasta mi mano.'],
     ],
