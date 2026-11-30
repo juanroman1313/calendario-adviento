@@ -9,7 +9,8 @@ const gameGuides = [
   {
     title: '¿Me pasas la toalla?', opening: '¿Cuantas veces se me habrá olvidado la toalla? Jeje',
     moves: [
-      ['El lanzamiento', 'Al empezar se mueve la aguja. Cuando entre en la franja verde, toca el dibujo o pulsa <kbd>Espacio</kbd> para que la toalla llegue hasta mi mano.'],
+      ['Pásamela cuatro veces', 'Pulsa <kbd>Espacio</kbd> o toca el dibujo cuando la aguja entre en la franja verde. En cada pase tendrás un poco menos de margen.'],
+      ['Esquiva la colada', 'A partir del segundo pase, sube o baja los puntos del recorrido con <kbd>↑</kbd> y <kbd>↓</kbd> o con los botones. Si fallas, repites ese pase.'],
     ],
     button: 'Preparar el lanzamiento', start: '.throw-button',
   },
