@@ -50,6 +50,7 @@ const doors = document.querySelector('#doors');
 const dialog = document.querySelector('#door-dialog');
 const content = document.querySelector('#door-content');
 const status = document.querySelector('#calendar-status');
+const placeMusicControl = setupCalendarMusic();
 let stopGame;
 
 function dateForDay(day) {
@@ -138,6 +139,7 @@ function refreshCalendar() {
 }
 
 function note(title, { day, art, description, message, onReplay } = {}) {
+  placeMusicControl(true);
   const article = document.createElement('article');
   article.className = 'note';
   if (day) {
@@ -191,6 +193,7 @@ dialog.addEventListener('close', () => {
   if (dialog.open) return;
   endGame();
   content.querySelector('audio')?.pause();
+  placeMusicControl(false);
 });
 
 function openDoor(day) {
@@ -202,6 +205,7 @@ function openDoor(day) {
   endGame();
   content.querySelector('audio')?.pause();
   renderGameGuide(content, day, days[day - 1], (guide, keyboard) => startDay(day, guide, keyboard));
+  placeMusicControl(true);
   dialog.showModal();
   dialog.scrollTop = 0;
   content.querySelector('#door-title').focus({ preventScroll: true });
@@ -209,6 +213,7 @@ function openDoor(day) {
 
 function startDay(day, guide, keyboard) {
   const { label, art, description, dedication } = days[day - 1];
+  placeMusicControl(true, [3, 9, 12].includes(day));
   function showDedication() {
     endGame();
     note('Para Mi Reina', {
@@ -363,6 +368,7 @@ function renderMusic() {
 }
 
 function revealGift() {
+  placeMusicControl(true);
   content.innerHTML = `
     <div class="music">
       <p class="gift-kicker">Nuestro aniversario · 12 de diciembre</p>

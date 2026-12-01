@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=paseo-hablado">
+  <link rel="stylesheet" href="estilos.css?v=musica-fondo">
   <script src="pareja.js?v=dibujos2" defer></script>
   <script src="paseo.js?v=paseo-hablado" defer></script>
   <link rel="stylesheet" href="concierto.css?v=recuerdos2">
@@ -31,16 +31,21 @@
   <script src="plaza.js?v=recuerdos2" defer></script>
   <script src="quevedo.js?v=recuerdos2" defer></script>
   <script src="instrucciones.js?v=dedicatoria2" defer></script>
-  <script src="calendario.js?v=cartas1" defer></script>
+  <script src="musica-fondo.js?v=1" defer></script>
+  <script src="calendario.js?v=musica-fondo" defer></script>
 </head>
 <body>
   <a class="skip" href="#calendario">Ir a las casillas</a>
+  <audio id="background-audio" src="audio/el-castillo-ambulante.mp3" preload="none" loop></audio>
   <main>
     <section class="hero wrap" aria-labelledby="titulo">
       <div class="hero-copy">
         <span class="title-bow art art--ribbon" aria-hidden="true"></span>
         <h1 id="titulo"><span>Para</span> <em>Mi Reina</em></h1>
         <p class="eyebrow"><time datetime="2023-12-12" aria-label="12 de diciembre de 2023">12.12.2023</time></p>
+      </div>
+      <div id="music-home">
+        <button id="background-toggle" type="button" hidden><span aria-hidden="true">♫</span> <span class="music-label">Poner música</span></button>
       </div>
     </section>
 
@@ -58,6 +63,7 @@
     <div class="dialog-inner">
       <form method="dialog"><button class="close" type="submit" aria-label="Cerrar" autofocus>×</button></form>
       <div id="door-content"></div>
+      <div id="music-dialog"></div>
     </div>
   </dialog>
 </body>

@@ -74,6 +74,18 @@ p, h1, h2 { margin: 0; }
 }
 .hero h1 span { display: block; margin-block-end: .6rem; color: var(--rose); font: 700 .85rem/1.15 var(--body); letter-spacing: .18em; text-transform: uppercase; }
 .hero h1 em { color: var(--cream-light); font-weight: 500; letter-spacing: -.065em; }
+#music-home { position: absolute; inset-block-start: .5rem; inset-inline-end: 0; }
+#background-toggle {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem;
+  padding: .3rem .6rem; border: 0; border-radius: .4rem; background: transparent;
+  color: inherit; font: 600 .85rem/1.2 var(--body);
+}
+#background-toggle:hover .music-label { text-decoration: underline; }
+#music-dialog { text-align: end; }
+#music-dialog #background-toggle { margin-block-start: .5rem; }
+@media (max-width: 24rem) {
+  #music-home { position: static; }
+}
 .art {
   display: block;
   aspect-ratio: 1;
