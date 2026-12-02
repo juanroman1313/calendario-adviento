@@ -17,10 +17,10 @@ const gameGuides = [
   {
     title: 'Completa la letra', opening: 'A ver si te sabes «Kassandra». Te he dejado cuatro versos a medias.',
     moves: [
-      ['Escucha', 'La grabación se corta justo antes de la palabra que falta. Desde la respuesta, pulsa <kbd>↑</kbd> para escuchar o parar y <kbd>↓</kbd> para pedir una pista.'],
-      ['Completa', 'Escribe esa palabra y pulsa <kbd>Intro</kbd> o «Comprobar». Si aciertas, puedes oír cómo sigue.'],
+      ['Escucha', 'Cada verso suena al aparecer y se corta justo antes de la palabra que falta. Desde la respuesta, pulsa <kbd>↑</kbd> para repetirlo o pararlo y <kbd>↓</kbd> para pedir una pista.'],
+      ['Completa', 'Escribe la palabra y pulsa <kbd>Intro</kbd> o «Comprobar». Si aciertas, escucharás el verso entero.'],
     ],
-    button: 'Escuchar el primer corte', start: '.lyric-listen', answer: '#lyric-answer',
+    button: 'Escuchar el primer corte', focus: '.lyric-count', answer: '#lyric-answer',
   },
   {
     title: '¿Me instalas Los Sims?', opening: '¿Me echas una mano con Los Sims? Quiero que hagamos nuestra casa.',

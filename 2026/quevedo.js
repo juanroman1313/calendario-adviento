@@ -49,7 +49,7 @@ function renderQuevedo(host, onFinish) {
     listen.textContent = listenLabel();
   }
   function playClip() {
-    if (player) { stopClip(); return; }
+    stopClip();
     const clip = new Audio(); player = clip; audioError.textContent = '';
     function failed() {
       if (player !== clip) return;
@@ -61,14 +61,14 @@ function renderQuevedo(host, onFinish) {
     clip.play().then(() => { if (player === clip && !solved) heard = true; }).catch(failed);
   }
   function showVerse(moveFocus) {
-    stopClip(); solved = heard = false;
+    solved = heard = false;
     heading.textContent = 'Verso ' + (index + 1) + ' de ' + kassandraVerses.length;
     lead.textContent = verse().lead;
     blank.textContent = ''; blank.classList.remove('filled'); blank.setAttribute('aria-label','Hueco');
     form.hidden = hint.hidden = false; next.hidden = true;
     entry.value = ''; entry.removeAttribute('aria-invalid');
     message.textContent = audioError.textContent = '';
-    listen.textContent = listenLabel();
+    playClip();
     if (moveFocus) heading.focus({preventScroll:true});
   }
   form.addEventListener('submit', event => {
@@ -81,11 +81,12 @@ function renderQuevedo(host, onFinish) {
       message.textContent = 'Esa no es. Puedes volver a escuchar el corte.';
       entry.focus(); entry.select(); return;
     }
-    stopClip(); solved = true;
+    solved = true;
     entry.removeAttribute('aria-invalid'); form.hidden = hint.hidden = true;
     blank.removeAttribute('aria-label'); blank.textContent = word; blank.classList.add('filled');
-    lamps[index].classList.add('lit'); listen.textContent = listenLabel();
-    message.textContent = '¡Esa era! Ya puedes escuchar la frase entera.';
+    lamps[index].classList.add('lit');
+    message.textContent = '¡Esa era!';
+    playClip();
     next.hidden = false; next.textContent = index + 1 === kassandraVerses.length ? 'Terminar' : 'Siguiente verso';
     next.focus({preventScroll:true});
   },options);
@@ -97,7 +98,10 @@ function renderQuevedo(host, onFinish) {
     const word = verse().word;
     message.textContent = 'Empieza por «' + word[0].toLocaleUpperCase('es') + '» y tiene ' + [...word].filter(c => /\p{L}/u.test(c)).length + ' letras.';
   },options);
-  listen.addEventListener('click',playClip,options);
+  listen.addEventListener('click', () => {
+    if (player) stopClip();
+    else playClip();
+  },options);
   next.addEventListener('click', () => {
     if (index + 1 === kassandraVerses.length) {
       onFinish();

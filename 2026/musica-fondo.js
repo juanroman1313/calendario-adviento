@@ -6,22 +6,23 @@ function setupCalendarMusic() {
   const label = toggle.querySelector('.music-label');
   const home = document.querySelector('#music-home');
   const inDialog = document.querySelector('#music-dialog');
-  let muted = false;
-  let gameHasMusic = false;
+  let activeTrack = audio;
 
   audio.volume = 0.22;
   toggle.hidden = false;
 
   function updateLabel() {
-    label.textContent = audio.paused ? 'Poner música' : 'Silenciar música';
+    label.textContent = activeTrack?.paused ? 'Poner música' : 'Silenciar música';
   }
 
   function updatePlayback() {
-    if (muted || gameHasMusic || document.hidden) {
-      audio.pause();
-    } else if (audio.paused) {
-      audio.play().catch(error => {
-        if (error.name !== 'NotAllowedError' && error.name !== 'AbortError' && audio.paused) {
+    const track = activeTrack;
+    if (!track) return;
+    if (track.muted || document.hidden) {
+      track.pause();
+    } else if (track.paused && !track.ended) {
+      track.play().catch(error => {
+        if (track === activeTrack && error.name !== 'NotAllowedError' && error.name !== 'AbortError' && track.paused) {
           label.textContent = 'Reintentar música';
         }
       });
@@ -38,7 +39,9 @@ function setupCalendarMusic() {
     document.addEventListener(type, firstGesture, { signal: gestures.signal });
   }
   toggle.addEventListener('click', () => {
-    muted = !audio.paused;
+    if (!activeTrack) return;
+    activeTrack.muted = !activeTrack.paused;
+    if (activeTrack.ended) activeTrack.currentTime = 0;
     updatePlayback();
   });
   for (const type of ['keydown', 'keyup']) {
@@ -46,19 +49,25 @@ function setupCalendarMusic() {
       if (event.key === ' ' || event.key === 'Enter') event.stopPropagation();
     });
   }
-  audio.addEventListener('playing', () => {
-    gestures.abort();
-    updateLabel();
-  });
-  audio.addEventListener('pause', updateLabel);
+  for (const type of ['playing', 'pause', 'ended']) {
+    document.addEventListener(type, event => {
+      if (event.target !== activeTrack) return;
+      if (type === 'playing') gestures.abort();
+      updateLabel();
+    }, true);
+  }
   document.addEventListener('visibilitychange', updatePlayback);
   updatePlayback();
 
-  return (dialogOpen, hasOwnMusic = false) => {
-    gameHasMusic = hasOwnMusic;
+  return (dialogOpen, gameHasMusic = false, letterTrack = null) => {
+    const nextTrack = letterTrack || (gameHasMusic ? null : audio);
+    if (nextTrack !== activeTrack) {
+      activeTrack?.pause();
+      activeTrack = nextTrack;
+    }
     const container = dialogOpen ? inDialog : home;
     if (toggle.parentElement !== container) container.append(toggle);
-    toggle.hidden = gameHasMusic;
+    toggle.hidden = !activeTrack;
     updatePlayback();
   };
 }

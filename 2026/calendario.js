@@ -17,7 +17,7 @@ const days = [
     paper: 'green', art: 'quevedo', label: 'Quevedo',
     description: 'Un beso durante nuestro primer concierto, con las camisetas amarillas.',
     dedication: 'Me encanta ir de concierto contigo, mi amor. El concierto de Quevedo fue nuestro primer concierto juntitos y lo recuerdo con mucho cariño. Ojalá poder ir a muchos conciertos juntos.',
-    letter: { song: { src: 'audio/kassandra/cancion.mp3', title: 'Kassandra, de Quevedo' } },
+    letter: { song: 'audio/kassandra/cancion.mp3?v=estribillo' },
   },
   {
     paper: 'cream', art: 'computer', label: '¿Me instalas Los Sims?',
@@ -145,7 +145,6 @@ function refreshCalendar() {
 }
 
 function note(title, { day, art, description, message, song, onReplay } = {}) {
-  placeMusicControl(true, Boolean(song));
   const article = document.createElement('article');
   article.className = 'note';
   if (day) {
@@ -179,9 +178,8 @@ function note(title, { day, art, description, message, song, onReplay } = {}) {
   }
   const player = song ? document.createElement('audio') : null;
   if (player) {
-    player.controls = true;
-    player.src = song.src;
-    player.setAttribute('aria-label', song.title);
+    player.hidden = true;
+    player.src = song;
     player.volume = 0.45;
     article.append(player);
   }
@@ -196,10 +194,7 @@ function note(title, { day, art, description, message, song, onReplay } = {}) {
   content.replaceChildren(article);
   dialog.scrollTop = 0;
   heading.focus({ preventScroll: true });
-  if (player && !document.hidden) {
-    // The native controls also allow playback if autoplay is blocked.
-    player.play().catch(() => {});
-  }
+  placeMusicControl(true, false, player);
 }
 
 function endGame() {
@@ -409,6 +404,5 @@ function revealGift() {
 
 refreshCalendar();
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) content.querySelector('.note audio')?.pause();
-  else refreshCalendar();
+  if (!document.hidden) refreshCalendar();
 });
