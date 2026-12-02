@@ -16,6 +16,7 @@ const days = [
   {
     paper: 'green', art: 'quevedo', label: 'Quevedo',
     description: 'Un beso durante nuestro primer concierto, con las camisetas amarillas.',
+    dedication: 'Me encanta ir de concierto contigo mi amor, el concierto de quevedo fué nuestro primer concierto junititos y lo recuerdo con mucho cariño. Ojalá poder ir a muchos conciertos juntos',
   },
   { paper: 'cream', art: 'computer', label: '¿Me instalas Los Sims?' },
   {
@@ -226,7 +227,7 @@ function startDay(day, guide, keyboard) {
   } else if (day === 2) {
     stopGame = renderTowel(content, showDedication);
   } else if (day === 3) {
-    stopGame = renderQuevedo(content);
+    stopGame = renderQuevedo(content, showDedication);
   } else if (day === 4) {
     stopGame = renderComputer(content);
   } else if (day === 5) {

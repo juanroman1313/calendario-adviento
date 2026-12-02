@@ -6,7 +6,7 @@ const kassandraVerses = [
   { lead:'Ni desfiles de', word:'moda' },
 ];
 
-function renderQuevedo(host) {
+function renderQuevedo(host, onFinish) {
   const get = gamePage(host, 3, 'Completa la letra', `
     <div class="sing-stage">
       <div class="stage-rig" aria-hidden="true">${kassandraVerses.map(() => '<i></i>').join('')}</div>
@@ -25,14 +25,11 @@ function renderQuevedo(host) {
       <div class="lyric-actions"><button type="button" class="text-action lyric-hint" aria-keyshortcuts="ArrowDown">Dame una pista</button>
         <button type="button" class="action lyric-next" hidden>Siguiente verso</button></div>
     </div>
-    <div class="lyric-finish" hidden><h3 tabindex="-1">¡Te la sabes!</h3>
-      <p>Yo de ese concierto me quedo con el beso de la foto.</p>
-      <button type="button" class="action lyric-replay">Volver a jugar</button></div>
     <p class="lyric-audio-error" role="status"></p>`);
   const listen = get('.lyric-listen'), entry = get('#lyric-answer'), form = get('.lyric-form');
   const heading = get('.lyric-count'), lead = get('.lyric-lead'), blank = get('.lyric-blank');
   const hint = get('.lyric-hint'), next = get('.lyric-next'), message = get('.lyric-message');
-  const roundPanel = get('.lyric-round'), finish = get('.lyric-finish'), audioError = get('.lyric-audio-error');
+  const audioError = get('.lyric-audio-error');
   const lamps = Array.from(host.querySelectorAll('.stage-rig i'));
   const events = new AbortController(), options = {signal:events.signal};
   let index = 0, solved = false, heard = false, player = null;
@@ -71,7 +68,7 @@ function renderQuevedo(host) {
     form.hidden = hint.hidden = false; next.hidden = true;
     entry.value = ''; entry.removeAttribute('aria-invalid');
     message.textContent = audioError.textContent = '';
-    listen.textContent = listenLabel(); roundPanel.hidden = false; finish.hidden = true;
+    listen.textContent = listenLabel();
     if (moveFocus) heading.focus({preventScroll:true});
   }
   form.addEventListener('submit', event => {
@@ -102,13 +99,12 @@ function renderQuevedo(host) {
   },options);
   listen.addEventListener('click',playClip,options);
   next.addEventListener('click', () => {
-    stopClip();
-    if (index + 1 < kassandraVerses.length) { index++; showVerse(true); return; }
-    roundPanel.hidden = true; finish.hidden = false; audioError.textContent = '';
-    get('.lyric-finish h3').focus({preventScroll:true});
-  },options);
-  get('.lyric-replay').addEventListener('click', () => {
-    index = 0; lamps.forEach(l => l.classList.remove('lit')); showVerse(true);
+    if (index + 1 === kassandraVerses.length) {
+      onFinish();
+      return;
+    }
+    index++;
+    showVerse(true);
   },options);
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopClip(); },options);
   showVerse(false);

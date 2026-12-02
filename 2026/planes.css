@@ -122,7 +122,5 @@
 .lyric-entry input[aria-invalid="true"] { border: 2px solid var(--wine); }
 .lyric-message:empty,.lyric-audio-error:empty { min-height: 0; margin: 0; }
 .lyric-actions { margin-top: .3rem; }
-.lyric-finish { margin: 1rem 0 .15rem; }
-.lyric-finish h3 { font: 650 1.75rem/1.2 var(--display); }
-.lyric-finish p,.lyric-audio-error:not(:empty) { margin-block: .45rem .85rem; }
+.lyric-audio-error:not(:empty) { margin-block: .45rem .85rem; }
 .little-game .action:disabled { background: #8a796f; border-color: #8a796f; }
