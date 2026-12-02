@@ -7,7 +7,7 @@ const days = [
   {
     paper: 'red', art: 'market', label: 'Nuestra primera cita',
     description: 'Los dos de negro en nuestra primera cita, con el puesto y la guirnalda de luces detrás.',
-    dedication: 'Todavía me acuerdo perfectamente de aquel día que ibamos con un pquito de miedo por si nos veia alguien, parece que fue ayer y te amo muchísimo más que ese día porque cada día que pasa te amo mucho más',
+    dedication: 'Todavía me acuerdo perfectamente de aquel día que íbamos con un poquito de miedo por si nos veía alguien. Parece que fue ayer y te amo muchísimo más que ese día porque cada día que pasa te amo mucho más',
   },
   {
     paper: 'pink', art: 'towel', label: 'La toalla',
@@ -16,9 +16,14 @@ const days = [
   {
     paper: 'green', art: 'quevedo', label: 'Quevedo',
     description: 'Un beso durante nuestro primer concierto, con las camisetas amarillas.',
-    dedication: 'Me encanta ir de concierto contigo mi amor, el concierto de quevedo fué nuestro primer concierto junititos y lo recuerdo con mucho cariño. Ojalá poder ir a muchos conciertos juntos',
+    dedication: 'Me encanta ir de concierto contigo, mi amor. El concierto de Quevedo fue nuestro primer concierto juntitos y lo recuerdo con mucho cariño. Ojalá poder ir a muchos conciertos juntos.',
+    letter: { song: { src: 'audio/kassandra/cancion.mp3', title: 'Kassandra, de Quevedo' } },
   },
-  { paper: 'cream', art: 'computer', label: '¿Me instalas Los Sims?' },
+  {
+    paper: 'cream', art: 'computer', label: '¿Me instalas Los Sims?',
+    dedication: 'Te quiero con locura, cariño. Aunque a veces me gusta estresarte o agobiarte, yo siempre estaré ahí cuando te agobies al instalarte Los Sims, jeje ;)',
+    letter: { art: 'sims-house', description: 'Nuestra casita, con un sofá para dos y el rombo verde en el jardín' },
+  },
   {
     paper: 'berry', art: 'zoo', label: 'Otra vez al zoo',
     description: 'Los dos con la gorra hacia atrás, junto al agua del zoo.',
@@ -139,8 +144,8 @@ function refreshCalendar() {
   status.hidden = false;
 }
 
-function note(title, { day, art, description, message, onReplay } = {}) {
-  placeMusicControl(true);
+function note(title, { day, art, description, message, song, onReplay } = {}) {
+  placeMusicControl(true, Boolean(song));
   const article = document.createElement('article');
   article.className = 'note';
   if (day) {
@@ -172,6 +177,14 @@ function note(title, { day, art, description, message, onReplay } = {}) {
     copy.textContent = message;
     article.append(copy);
   }
+  const player = song ? document.createElement('audio') : null;
+  if (player) {
+    player.controls = true;
+    player.src = song.src;
+    player.setAttribute('aria-label', song.title);
+    player.volume = 0.45;
+    article.append(player);
+  }
   if (onReplay) {
     const replay = document.createElement('button');
     replay.type = 'button';
@@ -183,17 +196,21 @@ function note(title, { day, art, description, message, onReplay } = {}) {
   content.replaceChildren(article);
   dialog.scrollTop = 0;
   heading.focus({ preventScroll: true });
+  if (player && !document.hidden) {
+    // The native controls also allow playback if autoplay is blocked.
+    player.play().catch(() => {});
+  }
 }
 
 function endGame() {
   stopGame?.();
   stopGame = undefined;
+  content.querySelector('audio')?.pause();
 }
 
 dialog.addEventListener('close', () => {
   if (dialog.open) return;
   endGame();
-  content.querySelector('audio')?.pause();
   placeMusicControl(false);
 });
 
@@ -204,7 +221,6 @@ function openDoor(day) {
     return;
   }
   endGame();
-  content.querySelector('audio')?.pause();
   renderGameGuide(content, day, days[day - 1], (guide, keyboard) => startDay(day, guide, keyboard));
   placeMusicControl(true);
   dialog.showModal();
@@ -213,12 +229,13 @@ function openDoor(day) {
 }
 
 function startDay(day, guide, keyboard) {
-  const { label, art, description, dedication } = days[day - 1];
+  endGame();
+  const { label, art, description, dedication, letter } = days[day - 1];
   placeMusicControl(true, [3, 9, 12].includes(day));
   function showDedication() {
     endGame();
     note('Para Mi Reina', {
-      day, message: dedication,
+      day, message: dedication, ...letter,
       onReplay: () => startDay(day, guide, false),
     });
   }
@@ -229,7 +246,7 @@ function startDay(day, guide, keyboard) {
   } else if (day === 3) {
     stopGame = renderQuevedo(content, showDedication);
   } else if (day === 4) {
-    stopGame = renderComputer(content);
+    stopGame = renderComputer(content, showDedication);
   } else if (day === 5) {
     stopGame = renderZooCamera(content);
   } else if (day === 6) {
@@ -392,5 +409,6 @@ function revealGift() {
 
 refreshCalendar();
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) refreshCalendar();
+  if (document.hidden) content.querySelector('.note audio')?.pause();
+  else refreshCalendar();
 });

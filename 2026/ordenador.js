@@ -1,4 +1,4 @@
-function renderComputer(host) {
+function renderComputer(host, onFinish) {
   const get = gamePage(host, 4, '¿Me instalas Los Sims?', `
     <p>El juego base para Windows, en español. Las fotos y mi partida déjamelas donde están, ¿eh?</p>
     <div class="toy-pc sims-pc"><div class="pc-desktop" aria-label="Escritorio del juego">
@@ -10,7 +10,6 @@ function renderComputer(host) {
       </div>
       <div class="pc-window" hidden><div class="pc-titlebar"><b></b><button type="button" class="pc-close" aria-label="Cerrar ventana del ordenador">×</button></div>
         <div class="pc-window-content"></div></div>
-      <div class="pc-running" hidden><img src="recuerdos/casa-sims.webp" alt="Nuestra casita, con un sofá para dos y el rombo verde en el jardín"></div>
     </div>
     <section class="pc-transfer" aria-label="Transferencia de archivos" hidden>
       <div class="pc-meter-head"><b class="pc-job-title"></b><b class="pc-percent"></b></div>
@@ -20,12 +19,11 @@ function renderComputer(host) {
         <button type="button" class="pc-tool pc-manage">Organizar disco</button></div>
     </section>
     <div class="pc-taskbar"><span>Escritorio</span><span class="pc-counter"></span></div></div>
-    <p class="play-message" role="status"></p>
-    <button type="button" class="text-action pc-replay" hidden>Volver a instalar</button>`);
+    <p class="play-message" role="status"></p>`);
   const events = new AbortController(), listener = {signal:events.signal};
   const icons = get('.pc-shortcuts'), win = get('.pc-window'), body = get('.pc-window-content');
   const title = get('.pc-titlebar b'), close = get('.pc-close'), status = get('.play-message');
-  const replay = get('.pc-replay'), running = get('.pc-running'), source = get('[data-app="source"]');
+  const source = get('[data-app="source"]');
   const transfer = get('.pc-transfer'), meter = get('progress'), pause = get('.pc-pause'), manage = get('.pc-manage');
   const initialSpace = 96, usbSpace = 160, zipSize = 240, expandedSize = 460;
   const editions = [
@@ -42,7 +40,6 @@ function renderComputer(host) {
     extracting:'La carpeta Los Sims aparecerá en el escritorio cuando termine.',
     extracted:'Mueve Los Sims del escritorio a Juegos. Puedes arrastrar la carpeta o cortarla y pegarla.',
     moved:'Ya está en Juegos. Abre la carpeta y busca el programa que inicia la partida.',
-    done:'Siéntate conmigo, que vamos a hacer nuestra casa.',
   };
   let phase, view, launcher, files, catalogOrder, movedMB, selected, cut, dragging;
   let job, timer = 0, last = 0;
@@ -58,7 +55,7 @@ function renderComputer(host) {
   }
   function setPhase(next) {
     phase = next; status.textContent = tips[next];
-    const n = {catalog:0,torrent:1,downloading:1,archive:2,extracting:2,extracted:3,moved:4,done:5}[next];
+    const n = {catalog:0,torrent:1,downloading:1,archive:2,extracting:2,extracted:3,moved:4}[next];
     get('.pc-counter').textContent = n + ' de 5';
   }
   function setWindow(id, name, contents, focus = true) {
@@ -199,9 +196,8 @@ function renderComputer(host) {
       case 'data': status.textContent = 'Son los archivos de las casas y los personajes. Falta abrir el programa del juego.'; break;
       case 'settings': status.textContent = 'Aquí se ajusta la pantalla. Busca el programa que abre la partida.'; break;
       case 'start':
-        if (phase !== 'moved') break;
-        setPhase('done'); win.hidden = icons.hidden = transfer.hidden = true;
-        running.hidden = replay.hidden = false; replay.focus({preventScroll:true}); break;
+        if (phase === 'moved') onFinish();
+        break;
     }
   }
   function reset() {
@@ -210,7 +206,7 @@ function renderComputer(host) {
     files = shuffle(['Vídeos exportados','Fondos repetidos','Música copiada'].map((name,i)=>({name,size:sizes[i]}))
       .concat([{name:'Fotos del zoo',size:90,keep:true},{name:'Mi partida.save',size:54,keep:true}]));
     catalogOrder = shuffle(editions);
-    view = ''; launcher = 'web'; win.hidden = transfer.hidden = running.hidden = replay.hidden = source.hidden = true;
+    view = ''; launcher = 'web'; win.hidden = transfer.hidden = source.hidden = true;
     icons.hidden = icons.inert = false; setPhase('catalog');
   }
   icons.addEventListener('click', e => { const app = e.target.closest('[data-app]')?.dataset.app; if (app) selectApp(app); },listener);
@@ -244,7 +240,6 @@ function renderComputer(host) {
     if (dragging) { e.preventDefault(); icons.classList.remove('pc-dragging'); moveFolder(); }
   },listener);
   source.addEventListener('dragend', () => { dragging = false; icons.classList.remove('pc-dragging'); },listener);
-  replay.addEventListener('click', () => { reset(); icons.querySelector('button').focus({preventScroll:true}); },listener);
   reset();
   return () => { stopClock(); events.abort(); };
 }

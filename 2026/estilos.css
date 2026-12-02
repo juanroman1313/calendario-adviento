@@ -238,6 +238,7 @@ p, h1, h2 { margin: 0; }
 .note .art { width: min(86%, 19rem); width: min(86%, 19rem, 48dvh); margin: .1rem auto 0; }
 .note-message { margin-top: .35rem; font: italic 500 1.3rem/1.35 var(--display); }
 .note .text-action { margin-top: .75rem; }
+.note audio { display: block; width: min(100%, 20rem); margin: .8rem auto 0; }
 .door-dialog:has(.runner) { width: min(47rem, calc(100% - 1.5rem)); }
 .door-dialog:has(.runner) .dialog-inner { padding: clamp(.95rem, 3.5vw, 1.65rem); }
 .runner { padding-top: .2rem; }
