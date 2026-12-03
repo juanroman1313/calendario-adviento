@@ -32,12 +32,13 @@ const gameGuides = [
     button: 'Abrir el navegador del juego', start: '[data-app="web"]',
   },
   {
-    title: 'Fotos en el zoo', opening: 'Hoy haces tú las fotos. Nos faltan la jirafa, el lémur y los flamencos.',
+    title: 'Safari de fotos', opening: 'Tú coge la cámara. Para la última foto pongo yo el temporizador.',
     moves: [
-      ['Encuadra', 'Arrastra el paisaje o usa <kbd>←</kbd> y <kbd>→</kbd> hasta que el animal que te pido quede en el centro.'],
-      ['Dispara', 'Pulsa <kbd>Espacio</kbd> o «Hacer foto». Si solo ves ramas, la pista te dice por dónde buscar.'],
+      ['El paseo', 'Pasaremos por la sabana, el bosque de lémures y la laguna. En cada zona buscamos dos fotos. El camino avanza solo. Arrastra el paisaje o apunta con las cuatro flechas.'],
+      ['La cámara', 'Cambia de objetivo con <kbd>Z</kbd> o «Zoom». Lee el encargo y espera al gesto del animal. Cuando el visor se ponga verde, dispara con <kbd>Espacio</kbd> o «Hacer foto». Puedes parar con <kbd>P</kbd>.'],
+      ['El carrete', 'Tienes seis disparos en la sabana, cinco en el bosque y cuatro en la laguna. Si se acaba el carrete o el tiempo, puedes volver a pasar por esa zona y conservar las fotos buenas.'],
     ],
-    button: 'Coger la cámara', focus: '.zoo-slider input', image: 'zoo-panorama.webp',
+    button: 'Coger la cámara', focus: '.safari-view', image: 'zoo-panorama.webp',
   },
   {
     title: '¡La otra derecha!', opening: 'Cuando conduzco y me dices «¡izquierda!», ya me ves mirando el cartel por si era la otra. Hoy te toca el volante.',

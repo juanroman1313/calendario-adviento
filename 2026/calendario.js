@@ -27,6 +27,7 @@ const days = [
   {
     paper: 'berry', art: 'zoo', label: 'Otra vez al zoo',
     description: 'Los dos con la gorra hacia atrás, junto al agua del zoo.',
+    dedication: 'Me gusta cualquier plan contigo, mi amor. Tengo ganas ya de ir al Bioparc de Valencia. Seguro que me lo paso genial contigo, como siempre. Te amo con locura, mi Reina.',
   },
   { paper: 'mint', art: 'wheel', label: '¡La otra derecha!' },
   { paper: 'cream', art: 'boots', label: 'Senderismo · Hasta la cima' },
@@ -144,7 +145,7 @@ function refreshCalendar() {
   status.hidden = false;
 }
 
-function note(title, { day, art, description, message, song, onReplay } = {}) {
+function note(title, { day, art, description, message, song, photo, onReplay } = {}) {
   const article = document.createElement('article');
   article.className = 'note';
   if (day) {
@@ -159,6 +160,13 @@ function note(title, { day, art, description, message, song, onReplay } = {}) {
   heading.tabIndex = -1;
   heading.textContent = title;
   article.append(heading);
+  if (photo) {
+    const print = new Image();
+    print.className = 'safari-keepsake';
+    print.src = photo.src;
+    print.alt = photo.alt;
+    article.append(print);
+  }
   if (art) {
     const artwork = document.createElement('span');
     artwork.className = `art art--${art}`;
@@ -227,10 +235,10 @@ function startDay(day, guide, keyboard) {
   endGame();
   const { label, art, description, dedication, letter } = days[day - 1];
   placeMusicControl(true, [3, 9, 12].includes(day));
-  function showDedication() {
+  function showDedication(photo) {
     endGame();
     note('Para Mi Reina', {
-      day, message: dedication, ...letter,
+      day, message: dedication, photo, ...letter,
       onReplay: () => startDay(day, guide, false),
     });
   }
@@ -243,7 +251,7 @@ function startDay(day, guide, keyboard) {
   } else if (day === 4) {
     stopGame = renderComputer(content, showDedication);
   } else if (day === 5) {
-    stopGame = renderZooCamera(content);
+    stopGame = renderZooCamera(content, showDedication);
   } else if (day === 6) {
     stopGame = renderCopilot(content);
   } else if (day === 7) {
