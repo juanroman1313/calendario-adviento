@@ -29,8 +29,14 @@ const days = [
     description: 'Los dos con la gorra hacia atrás, junto al agua del zoo.',
     dedication: 'Me gusta cualquier plan contigo, mi amor. Tengo ganas ya de ir al Bioparc de Valencia. Seguro que me lo paso genial contigo, como siempre. Te amo con locura, mi Reina.',
   },
-  { paper: 'mint', art: 'wheel', label: '¡La otra derecha!' },
-  { paper: 'cream', art: 'boots', label: 'Senderismo · Hasta la cima' },
+  {
+    paper: 'mint', art: 'wheel', label: '¡La otra derecha!',
+    dedication: 'Me gusta un poquito reírme de ti, pero quiero que sepas que no lo hago a malas. Me pareces muy mona cuando te equivocas con las direcciones. Te amo infinito, mi amorcito.',
+  },
+  {
+    paper: 'cream', art: 'boots', label: 'Senderismo · Hasta la cima',
+    dedication: 'Me encanta ir de senderismo contigo, cariño. Es un momento muy bonito en el que desconectamos juntitos. Tengo ganitas de que nos vayamos otra vez un dominguito. Te amo más que a nada.',
+  },
   {
     paper: 'mint', art: 'granada', label: 'Parque de las Ciencias',
     description: 'Los dos con el tigre de la exposición al fondo, en Granada.',
@@ -253,9 +259,9 @@ function startDay(day, guide, keyboard) {
   } else if (day === 5) {
     stopGame = renderZooCamera(content, showDedication);
   } else if (day === 6) {
-    stopGame = renderCopilot(content);
+    stopGame = renderCopilot(content, showDedication);
   } else if (day === 7) {
-    stopGame = renderHike(content);
+    stopGame = renderHike(content, showDedication);
   } else if (day === 8) {
     stopGame = renderTigerChase(content);
   } else if (day === 11) {

@@ -1,4 +1,4 @@
-function renderCopilot(host) {
+function renderCopilot(host, onFinish) {
   const get = gamePage(host, 6, '¡La otra derecha!', `
     <div class="arc-readout"><b class="rally-leg"></b><span class="rally-score"></span></div>
     <div class="rally-view">${arcadeStage('Carretera de tres carriles hacia el mirador',720,360,'Arrancar')}
@@ -22,7 +22,8 @@ function renderCopilot(host) {
   const forkAt=360, maxHits=3;
   const wavePositions=[[74,151,222,281],[62,124,187,247,297],[60,115,168,219,265,310]];
   let leg, turns, honest, travel, odometer, traffic, lane, position, speed, braking, brakeTime;
-  let overtakes, detours, hits, arrival, wobble, fork, warned, bend, scenery;
+  let overtakes, detours, hits, arrival, wobble, fork, warned, bend, scenery, roll, parkingTime;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function dashboard() {
     legLabel.textContent='Tramo '+(leg+1)+'/3 · '+trips[leg];
     scoreLabel.textContent='Adelantamientos '+overtakes+' · Toques '+hits+'/'+maxHits;
@@ -52,12 +53,13 @@ function renderCopilot(host) {
     const first=Math.random()<.5?-1:1;
     turns=[first,-first,Math.random()<.5?-1:1]; honest=Math.floor(Math.random()*3);
     leg=odometer=lane=position=overtakes=detours=hits=wobble=brakeTime=bend=0;
-    speed=30; braking=false; arrival=false;
+    speed=30; braking=false; arrival=false; roll=parkingTime=0;
     newLeg();
     canvas.setAttribute('aria-label','Carretera de tres carriles. Vais por el centro.');
     caption.textContent='Mantén ↓ o «Frenar» si necesitas tiempo para cambiar de carril.';
   }
   function act(action, held) {
+    if (arrival==='parking') return;
     if (action==='brake') { braking=held; brakeTime=.9; return; }
     lane=Math.max(-1,Math.min(1,lane+(action==='left'?-1:1)));
     canvas.setAttribute('aria-label','Vais por el carril de la '+(lane===0?'zona central':laneName(lane))+'.');
@@ -79,16 +81,27 @@ function renderCopilot(host) {
   function beginNext(reply) {
     arrival=false;
     if (leg===2) {
+      arrival='parking'; traffic=[]; hideCues(); parkingTime=0; braking=true;
       caption.textContent='Aparcamos aquí para ver la puesta de sol. '+overtakes+(overtakes===1?' adelantamiento y ':' adelantamientos y ')+detours+(detours===1?' rodeo.':' rodeos.');
-      session.finish('¡Hemos llegado al mirador!', 'Hacer otra ruta'); return;
+      return;
     }
     leg++; newLeg();
     caption.textContent=reply || 'Ya estamos de vuelta en la carretera del mirador.';
   }
   function step(dt) {
+    if (arrival==='parking') {
+      parkingTime+=dt;
+      speed*=Math.exp(-dt*3);
+      odometer+=dt*speed;
+      position+=(1.2-position)*(1-Math.exp(-dt*2.5));
+      roll*=Math.exp(-dt*4);
+      if (parkingTime>=1.8) onFinish();
+      return;
+    }
     const target=(braking || brakeTime>0)?19:38+leg*5;
     speed+=(target-speed)*Math.min(1,dt*2);
     brakeTime=Math.max(0,brakeTime-dt); wobble=Math.max(0,wobble-dt); bend*=Math.exp(-dt*1.8);
+    roll+=((lane-position)*.13-roll)*(1-Math.exp(-dt*7));
     position+=(lane-position)*(1-Math.exp(-dt*11));
     const advance=dt*speed; travel+=advance; odometer+=advance;
     for (const wave of traffic) {
@@ -180,6 +193,7 @@ function renderCopilot(host) {
   function carShape(x,y,s,color,player) {
     ctx.save();ctx.translate(x,y);ctx.scale(s,s);
     ctx.fillStyle='#2e2b3766';ctx.beginPath();ctx.ellipse(0,1,49,8,0,0,Math.PI*2);ctx.fill();
+    if (player && !reducedMotion.matches) ctx.rotate(roll);
     const part=(points,fill)=>polygon(points,fill);
     part([-44,-17,-40,0,-29,0,-26,-15,27,-15,29,0,40,0,45,-18],'#242532');
     part([-47,-12,-46,-33,-35,-38,-25,-59,22,-59,36,-39,45,-36,48,-12,40,-6,-40,-6],'#392d38');
@@ -197,7 +211,8 @@ function renderCopilot(host) {
     ctx.fillStyle='#798566';ctx.fillRect(0,horizon-6,720,230);
     if(scenery?.naturalWidth) {
       const cut=Math.round(scenery.height*.72);
-      ctx.drawImage(scenery,0,0,scenery.width,cut,-8,-41,736,222);
+      const parallax=reducedMotion.matches?0:Math.sin(odometer/112+.7)*6-position*1.5;
+      ctx.drawImage(scenery,0,0,scenery.width,cut,-8+parallax,-41,736,222);
       ctx.drawImage(scenery,0,cut,scenery.width,scenery.height-cut,-8,180,736,180);
     }
     road();

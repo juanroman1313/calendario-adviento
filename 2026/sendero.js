@@ -1,4 +1,4 @@
-function renderHike(host) {
+function renderHike(host, onFinish) {
   const get=gamePage(host,7,'Hasta la cima',`
     <p class="arc-intro">Podéis mirar el mapa con calma. El reloj avanza al caminar, cruzar el arroyo o hacer una parada.</p>
     <div class="arc-readout"><b class="hike-place"></b><span class="hike-hour"></span></div>
@@ -136,7 +136,9 @@ function renderHike(host) {
       else {print.fillStyle='#b0c59c';print.fillRect(0,0,300,174);}
       hikers(print,152,174,2.65,false);souvenir.hidden=false;
     }
-    caption.textContent=message;session.finish(won?'¡Cima y refugio!':'Toca dar la vuelta',won?'Hacer otra ruta':'Preparar otra ruta');
+    caption.textContent=message;
+    if (won) {mode='refuge';elapsed=0;}
+    else session.finish('Toca dar la vuelta','Preparar otra ruta');
   }
   function settle(message) {
     if(now>weather.sunset) {end(false,'Se os ha hecho de noche a las '+getTime(weather.sunset)+'.');return;}
@@ -206,6 +208,11 @@ function renderHike(host) {
   }
   function step(dt) {
     clock+=dt;
+    if (mode==='refuge') {
+      elapsed+=dt;
+      if (elapsed>=1.8) onFinish(photo ? {src:print.canvas.toDataURL('image/jpeg',.9),alt:'Los dos en el mirador de la ruta.'} : undefined);
+      return;
+    }
     if(mode!=='walk' && mode!=='hop') return;
     elapsed+=dt;
     if(mode==='walk' && elapsed>=.72) {arrive();return;}

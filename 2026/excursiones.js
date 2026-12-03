@@ -30,9 +30,12 @@ function renderZooCamera(host, onFinish) {
   const reticle = get('.safari-reticle'), hud = get('.safari-hud'), album = get('.safari-album');
   const listeners = new AbortController(), opts = {signal: listeners.signal};
   const keys = new Set(), photos = new Map(), images = {};
-  const names = {land:'safari-zonas.webp', animals:'safari-fauna.webp', couple:'safari-pareja.webp'};
+  const names = {land:'safari-zonas.webp', couple:'safari-pareja.webp'};
+  for (const sheet of Object.keys(safariSheets)) names[sheet] = 'safari-'+sheet+'.webp';
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let mode = 'loading', paused = false, zone = 0, time = 0, seed = 0, film = 0, lens = 0;
   let panX = 0, panY = 0, drag = null, frame = 0, previous = 0, step = 0, selfie = null, nextShot = 0;
+  let stepPosition = 0;
   ctx.setTransform(canvas.width / safariWidth, 0, 0, canvas.height / safariHeight, 0, 0);
 
   function setText(el, value) { if (el.textContent !== value) el.textContent = value; }
@@ -151,7 +154,7 @@ function renderZooCamera(host, onFinish) {
     focus(view); scene(); frame = requestAnimationFrame(tick);
   }
   function prepSelfie() {
-    stopFrame(); mode = 'tripod'; step = 0; selfie = null; paused = false;
+    stopFrame(); mode = 'tripod'; step = stepPosition = 0; selfie = null; paused = false;
     get('.safari-game').classList.remove('is-final');
     tools.hidden = hud.hidden = reticle.hidden = route.hidden = feet.hidden = retake.hidden = countdown.hidden = true;
     setText(location, 'La foto de los dos'); setText(total, 'Autodisparador');
@@ -159,10 +162,10 @@ function renderZooCamera(host, onFinish) {
     setText(hint, 'Tienes seis segundos. Alterna ← y →, o los dos botones de los pies, para entrar en la foto.');
     setText(status, 'Yo te espero junto al estanque, con la gorra al revés.'); clock.textContent = '';
     canvas.setAttribute('aria-label','Él espera junto al estanque. Ella está entrando por la izquierda.');
-    drawSafariSelfie(ctx, images, step, 0); setNext('Poner el temporizador');
+    drawSafariSelfie(ctx, images, 0, reducedMotion.matches); setNext('Poner el temporizador');
   }
   function paintSelfie() {
-    drawSafariSelfie(ctx, images, step, Math.max(0,6-time));
+    drawSafariSelfie(ctx, images, stepPosition, reducedMotion.matches);
     setText(countdown, String(Math.ceil(Math.max(0,6-time))));
     setText(assignment, step === 10 ? 'Ya estamos juntos. ¡Mira a cámara!' : 'Siguiente paso: ' + (step%2 ? 'derecho →' : '← izquierdo'));
     for (const button of feet.children) button.classList.toggle('is-next', step < 10 && Number(button.dataset.foot) === step%2);
@@ -204,6 +207,7 @@ function renderZooCamera(host, onFinish) {
     const dt = previous ? Math.min((now-previous)/1000,.1) : 0;
     previous = now; time += dt;
     if (mode === 'selfie') {
+      stepPosition = time >= 6 || reducedMotion.matches ? step : Math.min(step,stepPosition+dt*12);
       paintSelfie();
       if (time >= 6) { finishSelfie(); return; }
     } else {
