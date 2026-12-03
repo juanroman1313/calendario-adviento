@@ -43,8 +43,9 @@ const gameGuides = [
   {
     title: '¡La otra derecha!', opening: 'Cuando conduzco y me dices «¡izquierda!», ya me ves mirando el cartel por si era la otra. Hoy te toca el volante.',
     moves: [
-      ['Adelanta', 'Cambia de carril con <kbd>←</kbd> y <kbd>→</kbd> o con los botones de la carretera. Mantén <kbd>↓</kbd> para frenar mientras buscas un hueco.'],
-      ['Mira el cartel', 'En el cruce, ponte en el carril que indique «Mirador», aunque te canten otro giro. Con tres golpes nos quedamos en el arcén.'],
+      ['Al volante', 'Hay seis tramos hasta el mirador. Usa <kbd>←</kbd> y <kbd>→</kbd> o los botones para pasar entre coches y vallas. Con tres golpes nos quedamos en el arcén.'],
+      ['La otra derecha', 'Cuando tu copiloto grite «¡izquierda!», toca ir a la derecha. Y al revés. Busca la flecha del cartel y métete en ese carril.'],
+      ['Las curvas', 'Cuando el cartel marque 45, mantén <kbd>↓</kbd> o «Frenar» hasta entrar a 45 km/h o menos. Si te pasas la salida, toca dar un rodeo.'],
     ],
     button: 'Arrancar el coche', start: '.arc-start', image: 'sierra-mirador.webp',
   },

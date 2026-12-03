@@ -4,9 +4,10 @@ function renderCopilot(host, onFinish) {
     <div class="rally-view">${arcadeStage('Carretera de tres carriles hacia el mirador',720,360,'Arrancar')}
       <div class="rally-cues" hidden>
         <div class="rally-call"><i aria-hidden="true"></i><b></b></div>
-        <div class="rally-sign" role="img" hidden></div>
+        <div class="rally-sign" role="img" hidden><span></span><b hidden>45</b></div>
       </div>
     </div>
+    <div class="rally-dash"><progress value="0" max="1" aria-label="Distancia recorrida del tramo"></progress><span class="rally-speed"></span></div>
     <div class="arc-controls" role="group" aria-label="Conducir">
       <button type="button" data-play="left" aria-keyshortcuts="ArrowLeft">◀ Izquierda</button>
       <button type="button" data-play="brake" class="accent" aria-keyshortcuts="ArrowDown">Frenar</button>
@@ -15,43 +16,60 @@ function renderCopilot(host, onFinish) {
     <p class="arc-caption" role="status"></p>`);
   const canvas=get('canvas'), ctx=canvas.getContext('2d'), caption=get('.arc-caption');
   const legLabel=get('.rally-leg'), scoreLabel=get('.rally-score');
-  const cues=get('.rally-cues'), call=get('.rally-call b'), sign=get('.rally-sign');
+  const cues=get('.rally-cues'), bubble=get('.rally-call'), call=get('.rally-call b'), sign=get('.rally-sign');
+  const arrow=get('.rally-sign span'), limit=get('.rally-sign b'), progress=get('.rally-dash progress'), speedLabel=get('.rally-speed');
   const colors=['#6bb7ac','#e6aa48','#879ac1','#e7d3b1'];
-  const trips=['La venta','El pueblo','El mirador'];
+  const trips=[
+    {name:'La venta',length:565,pace:38,spacing:71},
+    {name:'El puente',length:630,pace:42,spacing:66,sharp:true},
+    {name:'El pueblo',length:700,pace:45,spacing:60},
+    {name:'Las obras',length:745,pace:48,spacing:55,sharp:true},
+    {name:'El puerto',length:785,pace:51,spacing:51},
+    {name:'El mirador',length:835,pace:54,spacing:47,sharp:true},
+  ];
   const laneName=n=>['izquierda','centro','derecha'][n+1];
-  const forkAt=360, maxHits=3;
-  const wavePositions=[[74,151,222,281],[62,124,187,247,297],[60,115,168,219,265,310]];
-  let leg, turns, honest, travel, odometer, traffic, lane, position, speed, braking, brakeTime;
+  const maxHits=3, curveLimit=45, detourLength=185;
+  const lanes=[-1,0,1];
+  const kmh=()=>Math.round(speed*1.6);
+  let leg, turns, travel, odometer, traffic, lane, position, speed, braking, brakeTime;
   let overtakes, detours, hits, arrival, wobble, fork, warned, bend, scenery, roll, parkingTime;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function dashboard() {
-    legLabel.textContent='Tramo '+(leg+1)+'/3 · '+trips[leg];
+    legLabel.textContent='Tramo '+(leg+1)+'/'+trips.length+' · '+trips[leg].name+(arrival==='detour'?' · Rodeo':'');
     scoreLabel.textContent='Adelantamientos '+overtakes+' · Toques '+hits+'/'+maxHits;
   }
-  function trafficWave(at,lanes) {
-    const cars=lanes.map(lane=>({lane,color:colors[Math.floor(Math.random()*colors.length)]}));
-    return {at,cars,seen:false,passed:false};
+  function trafficWave(at,occupied,works=false) {
+    const obstacles=occupied.map(lane=>({lane,color:colors[Math.floor(Math.random()*colors.length)]}));
+    return {at,obstacles,works,seen:false,passed:false};
   }
   function hideCues() {
-    cues.hidden=true; sign.hidden=true;
+    cues.hidden=bubble.hidden=sign.hidden=true;
+    speedLabel.classList.remove('over-limit');
   }
   function newLeg() {
     travel=0; warned=false; fork=turns[leg]; hideCues();
-    const lanes=[-1,0,1];
+    const trip=trips[leg];
+    traffic=[];
     let lastGap;
-    traffic=wavePositions[leg].map((at,index)=>{
+    // Reserve the approach to each fork for the direction call and braking.
+    for(let at=78;at<=trip.length-155;at+=trip.spacing) {
+      const index=traffic.length;
       const choices=lanes.filter(n=>n!==lastGap);
       const gap=choices[Math.floor(Math.random()*choices.length)];
       lastGap=gap;
       const occupied=lanes.filter(n=>n!==gap);
-      if(index<2-leg) occupied.splice(Math.floor(Math.random()*2),1);
-      return trafficWave(at,occupied);
-    });
+      if(leg<2 && index<2-leg) occupied.splice(Math.floor(Math.random()*2),1);
+      const works=leg>0 && (index+leg)% (leg===3?2:4)===0;
+      traffic.push(trafficWave(at,occupied,works));
+    }
     dashboard();
   }
   function reset() {
-    const first=Math.random()<.5?-1:1;
-    turns=[first,-first,Math.random()<.5?-1:1]; honest=Math.floor(Math.random()*3);
+    turns=[-1,-1,-1,1,1,1];
+    for(let i=turns.length-1;i>0;i--) {
+      const j=Math.floor(Math.random()*(i+1));
+      [turns[i],turns[j]]=[turns[j],turns[i]];
+    }
     leg=odometer=lane=position=overtakes=detours=hits=wobble=brakeTime=bend=0;
     speed=30; braking=false; arrival=false; roll=parkingTime=0;
     newLeg();
@@ -66,21 +84,19 @@ function renderCopilot(host, onFinish) {
   }
   function release(action) { if (!action || action==='brake') braking=false; }
   function turnResult() {
-    const good=fork*position>.62;
+    const correctLane=fork*position>.62;
+    const tooFast=trips[leg].sharp && kmh()>curveLimit;
     hideCues();
     bend=fork;
-    if (!good) detours++;
-    dashboard();
-    if (!good) {
-      // The extra section is driven, with a fresh car to pass before rejoining.
-      arrival='detour'; travel=0;
-      traffic=[trafficWave(66,[0,leg%2?1:-1])];
-      caption.textContent='Ay, era la otra derecha. Nos toca dar la vuelta por el pueblo.';
-    } else beginNext(leg===honest?'«¿Ves? ¡Esta me la sabía!»':'«Sí, esa. Eso quería decir yo».');
+    if (!correctLane || tooFast) {
+      detours++; arrival='detour'; travel=0; dashboard();
+      traffic=[trafficWave(66,[0,-fork]),trafficWave(132,[0,fork],true)];
+      caption.textContent=correctLane?'Íbamos demasiado rápido para esa curva. Hay que volver por la carretera de abajo.':'Ay, era la otra derecha. Nos toca dar la vuelta por el pueblo.';
+    } else beginNext('«Sí, esa. Eso quería decir yo».');
   }
   function beginNext(reply) {
     arrival=false;
-    if (leg===2) {
+    if (leg===trips.length-1) {
       arrival='parking'; traffic=[]; hideCues(); parkingTime=0; braking=true;
       caption.textContent='Aparcamos aquí para ver la puesta de sol. '+overtakes+(overtakes===1?' adelantamiento y ':' adelantamientos y ')+detours+(detours===1?' rodeo.':' rodeos.');
       return;
@@ -98,27 +114,29 @@ function renderCopilot(host, onFinish) {
       if (parkingTime>=1.8) onFinish();
       return;
     }
-    const target=(braking || brakeTime>0)?19:38+leg*5;
+    const trip=trips[leg];
+    const target=(braking || brakeTime>0)?19:trip.pace;
     speed+=(target-speed)*Math.min(1,dt*2);
     brakeTime=Math.max(0,brakeTime-dt); wobble=Math.max(0,wobble-dt); bend*=Math.exp(-dt*1.8);
     roll+=((lane-position)*.13-roll)*(1-Math.exp(-dt*7));
     position+=(lane-position)*(1-Math.exp(-dt*11));
     const advance=dt*speed; travel+=advance; odometer+=advance;
-    for (const wave of traffic) {
+    const wave=traffic.find(item=>!item.passed);
+    if (wave) {
       const ahead=wave.at-travel;
       if (!wave.seen && ahead<53 && ahead>0) {
         wave.seen=true;
-        if (wave.cars.length===2) {
-          const gap=-(wave.cars[0].lane+wave.cars[1].lane);
-          caption.textContent='Dos coches en paralelo. Hueco '+(gap===0?'en el centro':'a la '+laneName(gap))+'.';
+        if (wave.obstacles.length===2) {
+          const gap=-(wave.obstacles[0].lane+wave.obstacles[1].lane);
+          caption.textContent=(wave.works?'Vallas de obra.':'Dos coches en paralelo.')+' Hueco '+(gap===0?'en el centro':'a la '+laneName(gap))+'.';
         } else {
-          const side=wave.cars[0].lane;
-          caption.textContent='Coche en el carril '+(side===0?'central':'de la '+laneName(side))+'.';
+          const side=wave.obstacles[0].lane;
+          caption.textContent=(wave.works?'Valla':'Coche')+' en el carril '+(side===0?'central':'de la '+laneName(side))+'.';
         }
       }
       if (!wave.passed && ahead<=0) {
         wave.passed=true;
-        if (wave.cars.some(car=>Math.abs(position-car.lane)<.62)) {
+        if (wave.obstacles.some(obstacle=>Math.abs(position-obstacle.lane)<.62)) {
           speed=12; wobble=.55; hits++;
           caption.textContent=hits===1?'Un toque. Todavía podemos seguir.':'Dos toques. ¡Ojo con el siguiente!';
           if (hits===maxHits) {
@@ -127,27 +145,30 @@ function renderCopilot(host, onFinish) {
             session.finish('Toca parar en el arcén', 'Intentarlo otra vez'); return;
           }
         } else {
-          overtakes+=wave.cars.length;
-          caption.textContent=wave.cars.length===2?'¡Dos de una!':'¡Adelantamiento limpio!';
+          if (!wave.works) overtakes+=wave.obstacles.length;
+          caption.textContent=wave.works?'Ya dejamos atrás las vallas.':wave.obstacles.length===2?'¡Dos de una!':'¡Adelantamiento limpio!';
         }
         dashboard();
       }
     }
-    if (arrival==='detour') { if (travel>=108) beginNext(); return; }
-    const remaining=forkAt-travel;
-    if (remaining<=120 && !warned) {
+    if (arrival==='detour') { if (travel>=detourLength) beginNext(); return; }
+    const remaining=trip.length-travel;
+    if (remaining<=140 && !warned) {
       warned=true;
-      const claimed=laneName(leg===honest?fork:-fork);
-      call.textContent=claimed==='izquierda'?'¡Izquierda!':'¡Derecha!';
-      cues.hidden=false;
+      const claimed=laneName(-fork);
+      call.textContent=fork>0?'¡Izquierda!':'¡Derecha!';
+      cues.hidden=bubble.hidden=false;
       caption.textContent='Tu copiloto dice «¡A la '+claimed+', cariño!».';
     }
-    if (warned && sign.hidden && remaining<=86-4*leg && remaining>0) {
-      sign.textContent=fork<0?'◀ Mirador':'Mirador ▶';
-      sign.setAttribute('aria-label','Cartel del mirador a la '+laneName(fork));
+    if (warned && sign.hidden && remaining<=96 && remaining>0) {
+      arrow.textContent=fork<0?'◀ Mirador':'Mirador ▶';
+      limit.hidden=!trip.sharp;
+      sign.dataset.side=laneName(fork);
+      sign.setAttribute('aria-label','Mirador a la '+laneName(fork)+(trip.sharp?', curva de 45 km/h':''));
       sign.hidden=false;
-      caption.textContent='El cartel marca el mirador a la '+laneName(fork)+'.';
+      caption.textContent='El cartel marca el mirador a la '+laneName(fork)+'.'+(trip.sharp?' Curva cerrada. Entra a 45 km/h o menos.':'');
     }
+    if (remaining<=60) bubble.hidden=true;
     if (remaining<=0) turnResult();
   }
 
@@ -163,6 +184,7 @@ function renderCopilot(host, onFinish) {
   const half=p=>9+371*p;
   const projection=z=>Math.max(0,Math.min(1.35,(1/(1+z/43)-.15)/.85));
   function road() {
+    const forkAt=trips[leg].length;
     const y=p=>Math.round(horizon+p*ground);
     for(let i=0;i<76;i++) {
       const p=i/76, n=(i+1)/76, x=centre(p), xx=centre(n), h=half(p), hh=half(n);
@@ -205,7 +227,25 @@ function renderCopilot(host, onFinish) {
     part([-41,-13,41,-13,37,-9,-38,-9],'#9d8985');
     ctx.fillStyle='#f8e5b5';ctx.fillRect(-9,-21,18,6);ctx.restore();
   }
+  function barrier(x,y,scale) {
+    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+    ctx.fillStyle='#292d345e';ctx.beginPath();ctx.ellipse(0,-1,51,6,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#403b41';
+    for (const post of [-37,33]) {
+      ctx.fillRect(post,-43,5,42);ctx.fillRect(post-6,-4,17,5);
+      ctx.beginPath();ctx.arc(post+2,-43,5,0,2*Math.PI);ctx.fill();
+      ctx.fillStyle='#ffcb59';ctx.beginPath();ctx.arc(post+2,-43,3.2,0,2*Math.PI);ctx.fill();
+      ctx.fillStyle='#403b41';
+    }
+    ctx.fillRect(-48,-34,96,23);ctx.fillStyle='#ffebc1';ctx.fillRect(-46,-32,92,19);
+    for (const left of [-45,-22,1,24]) polygon([left,-13,left+12,-32,left+21,-32,left+9,-13],'#b54a38');
+    ctx.restore();
+  }
   function paint() {
+    const reading=kmh()+' km/h';
+    if(speedLabel.textContent!==reading) speedLabel.textContent=reading;
+    speedLabel.classList.toggle('over-limit',!sign.hidden && !limit.hidden && kmh()>curveLimit);
+    progress.value=arrival==='parking'?1:Math.min(1,travel/(arrival==='detour'?detourLength:trips[leg].length));
     const sky=ctx.createLinearGradient(0,0,0,165);sky.addColorStop(0,'#c68f90');sky.addColorStop(1,'#fbd19a');
     ctx.fillStyle=sky;ctx.fillRect(0,0,720,360);
     ctx.fillStyle='#798566';ctx.fillRect(0,horizon-6,720,230);
@@ -229,9 +269,10 @@ function renderCopilot(host, onFinish) {
       const wave=traffic[i], z=wave.at-travel;
       if(z< -7 || z>225 || (wave.passed && wobble>.05)) continue;
       const p=projection(z+5);
-      for(const car of wave.cars) {
-        const x=centre(p)+car.lane*half(p)*.64;
-        carShape(x,horizon+p*ground,.06+.85*p,car.color,false);
+      for(const obstacle of wave.obstacles) {
+        const x=centre(p)+obstacle.lane*half(p)*.64;
+        if (wave.works) barrier(x,horizon+p*ground,.06+.85*p);
+        else carShape(x,horizon+p*ground,.06+.85*p,obstacle.color,false);
       }
     }
     const playerX=360+position*half(.91)*.64+(wobble>0?Math.sin(wobble*60)*wobble*6:0);
