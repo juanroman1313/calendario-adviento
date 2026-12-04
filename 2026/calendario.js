@@ -40,6 +40,7 @@ const days = [
   {
     paper: 'mint', art: 'granada', label: 'Parque de las Ciencias',
     description: 'Los dos con el tigre de la exposición al fondo, en Granada.',
+    dedication: 'Me encantó ir contigo al Parque de las Ciencias. ¡Qué ganitas ya de ir al de Valencia y verte toquetear cosas como a ti te gusta! Te pones monísima. Te quiero a reventar, mi Reina.',
   },
   {
     paper: 'pink', art: 'lola', label: 'Lola Índigo',
