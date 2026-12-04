@@ -59,12 +59,12 @@ const gameGuides = [
     button: 'Elegir nuestra mochila', start: '.arc-start', image: 'mapa-sendero.webp',
   },
   {
-    title: '¡Que viene el tigre!', opening: '¿Te acuerdas del tigre de Granada? Pues se ha bajado de la vitrina. Nos hacen falta tres llaves para salir.',
+    title: '¿Y esto qué hace?', opening: 'Lo que más te gustaba del Parque de las Ciencias era poder tocarlo todo. ¿Por qué mesa empezamos, cariño?',
     moves: [
-      ['Por los pasillos', 'Toca las baldosas o muévete con las cuatro flechas del teclado. Recoge las llaves y busca la puerta verde.'],
-      ['Usa el flash', 'Si el tigre se acerca, pulsa <kbd>F</kbd> o «Flash». Lo dejarás quieto un momento. Cada llave te devuelve una carga.'],
+      ['Elige una mesa', 'Hay dos cosas por descubrir en cada aparato. Puedes cambiar de mesa cuando quieras, tocando su nombre o pulsando las teclas del <kbd>1</kbd> al <kbd>4</kbd>.'],
+      ['Prueba los mandos', 'Gira la boquilla, enciende los focos, cuelga las pesas y mezcla nuestras caras. Con el teclado, usa <kbd>Tab</kbd> para elegir un mando, las flechas para ajustarlo y <kbd>Espacio</kbd> para pulsar un botón.'],
     ],
-    button: 'Entrar al museo', start: '.arc-start',
+    button: 'Entrar a toquetear', focus: '.lab-tab',
   },
   {
     title: '¿Bailamos «Pa ti toa»?', opening: 'Tú con el pelo rojo y yo de platino. En cuanto suene Lola Índigo, bailamos.',

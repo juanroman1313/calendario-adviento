@@ -241,9 +241,9 @@ function startDay(day, guide, keyboard) {
   endGame();
   const { label, art, description, dedication, letter } = days[day - 1];
   placeMusicControl(true, [3, 9, 12].includes(day));
-  function showDedication(photo) {
+  function showDedication(photo, title = 'Para Mi Reina') {
     endGame();
-    note('Para Mi Reina', {
+    note(title, {
       day, message: dedication, photo, ...letter,
       onReplay: () => startDay(day, guide, false),
     });
@@ -263,7 +263,7 @@ function startDay(day, guide, keyboard) {
   } else if (day === 7) {
     stopGame = renderHike(content, showDedication);
   } else if (day === 8) {
-    stopGame = renderTigerChase(content);
+    stopGame = renderScienceMuseum(content, photo => showDedication(photo, dedication ? 'Para Mi Reina' : 'Una tarde en el museo'));
   } else if (day === 11) {
     stopGame = renderEli(content);
   } else if (day === 9) {

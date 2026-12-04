@@ -1,216 +1,240 @@
-function renderTigerChase(host) {
-  const get=gamePage(host,8,'¡Que viene el tigre!',`
-    <div class="arc-readout"><b class="museum-keys"></b><span class="museum-chances"></span></div>
-    ${arcadeStage('Plano del museo, con las llaves, la salida, el tigre y vosotros dos',650,450,'Entrar al museo')}
-    <div class="arc-controls museum-pad" role="group" aria-label="Moverse por el museo">
-      <button type="button" data-play="up" aria-label="Arriba" aria-keyshortcuts="ArrowUp">▲</button>
-      <button type="button" data-play="left" aria-label="Izquierda" aria-keyshortcuts="ArrowLeft">◀</button>
-      <button type="button" data-play="down" aria-label="Abajo" aria-keyshortcuts="ArrowDown">▼</button>
-      <button type="button" data-play="right" aria-label="Derecha" aria-keyshortcuts="ArrowRight">▶</button>
-      <button type="button" data-play="flash" class="accent" aria-keyshortcuts="Space">Flash</button>
-    </div><p class="arc-caption" role="status"></p>
-    <div class="outing-memory" hidden><span class="art art--granada" role="img" aria-label="Nuestro dibujo delante del tigre de Granada"></span>
-    <p>Para la próxima foto, mejor un tigre que se esté quieto.</p></div>`);
-  // Every gallery opens onto a second corridor so the tiger can be led around it.
-  const plan=['.............','.##..##..###.','....#...#....','.##.#.#...##.','......###....',
-    '.###......##.','.....#..#....','.##..##..###.','.............'];
-  const cols=plan[0].length, rows=plan.length, cell=50, exit=12, den=4*cols+10;
-  const dirs={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]};
-  const keysByRoom=[[2,3,2*cols+1],[4*cols+4,6*cols+3,8*cols+4],[4*cols+12,6*cols+10,8*cols+11]];
-  const passage=(x,y)=>x>=0&&x<cols&&y>=0&&y<rows&&plan[y][x]==='.';
-  const cx=id=>id%cols, cy=id=>Math.floor(id/cols);
-  const canvas=get('canvas'), g=canvas.getContext('2d'), caption=get('.arc-caption'), memory=get('.outing-memory');
-  const keyLabel=get('.museum-keys'), chanceLabel=get('.museum-chances'), flashButton=get('[data-play=flash]');
-  let keys, pair, tiger, held, queued, route, charges, stun, grace, time, pulse, order, scares;
-  let pairImage,tigerImage,exhibitImage,backdrop,backdropHasArt;
-  function actor(tile) {
-    return {tile,to:tile,x:cx(tile),y:cy(tile),fraction:1,facing:1};
-  }
-  function neighbour(tile,dir) {
-    if (!dir) return -1;
-    const x=cx(tile)+dirs[dir][0], y=cy(tile)+dirs[dir][1];
-    return passage(x,y)?y*cols+x:-1;
-  }
-  function path(from,to) {
-    if (from===to) return [];
-    const queue=[from], prev=new Map([[from,-1]]);
-    for(let n=0;n<queue.length;n++) {
-      const here=queue[n];
-      for(const dir of order) {
-        const next=neighbour(here,dir);
-        if(next<0||prev.has(next)) continue;
-        prev.set(next,here);
-        if(next===to) {
-          const steps=[];
-          for(let i=to;i!==from;i=prev.get(i)) steps.push(i);
-          return steps.reverse();
-        }
-        queue.push(next);
-      }
-    }
-    return [];
-  }
-  function updateLabels() {
-    keyLabel.textContent='Llaves '+(3-keys.length)+'/3';
-    chanceLabel.textContent=scares?'Queda un intento':'Dos intentos';
-    flashButton.textContent='Flash ×'+charges;
-    flashButton.setAttribute('aria-label','Flash de la cámara, '+charges+' disponible'+(charges===1?'':'s'));
-  }
-  function reset() {
-    pair=actor(8*cols); tiger=actor(den);
-    time=pulse=stun=scares=0; grace=3; charges=1;
-    keys=keysByRoom.map(options=>options[Math.floor(Math.random()*options.length)]);
-    order=Math.random()<.5?['up','right','down','left']:['down','left','up','right'];
-    held=queued=null; route=[];
-    caption.textContent='Muévete por los pasillos con las flechas o tocando el suelo. Pulsa F para el flash.';
-    memory.hidden=true; updateLabels();
-  }
-  function act(action,isHeld) {
-    if(action==='flash') {
-      if(!charges) {caption.textContent='La cámara se recarga al recoger una llave.';return;}
-      if(stun>0) return;
-      charges--;stun=2.9;pulse=.75;
-      caption.textContent='¡Ahora! El tigre se ha quedado quieto.';updateLabels();return;
-    }
-    route=[]; queued=action; held=isHeld?action:null;
-  }
-  function release(action) {
-    if(!action || action===held) held=null;
-  }
-  function move(who,dt,interval,nextTile,onArrival) {
-    if(who.fraction===1) {
-      const next=nextTile();
-      if(next==null||next<0||next===who.tile) return;
-      who.to=next; who.fraction=0;
-      if(cx(next)!==cx(who.tile)) who.facing=Math.sign(cx(next)-cx(who.tile));
-    }
-    who.fraction=Math.min(1,who.fraction+dt/interval);
-    who.x=cx(who.tile)+(cx(who.to)-cx(who.tile))*who.fraction;
-    who.y=cy(who.tile)+(cy(who.to)-cy(who.tile))*who.fraction;
-    if(who.fraction===1) {who.tile=who.to;onArrival?.();}
-  }
-  function nextStep() {
-    if(route.length) return route.shift();
-    const direction=queued||held;
-    if(!direction) return -1;
-    const next=neighbour(pair.tile,direction);
-    queued=null;
-    return next;
-  }
-  function arrive() {
-    const idx=keys.indexOf(pair.tile);
-    if(idx!==-1) {
-      keys.splice(idx,1); charges=Math.min(2,charges+1);updateLabels();
-      caption.textContent=keys.length?'Ya tienes otra llave y una carga de flash.':'¡Las tres llaves! A la puerta verde de arriba a la derecha.';
-    }
-    if(pair.tile===exit) {
-      if(keys.length) caption.textContent=(keys.length===1?'Falta una llave.':'Faltan '+keys.length+' llaves.');
-      else {
-        memory.hidden=false;
-        caption.textContent='Cierra, cierra… ¡que se queda dentro!';
-        session.finish('¡Por los pelos!', 'Volver al museo');
-      }
-    }
-  }
-  function step(dt) {
-    time+=dt;grace=Math.max(0,grace-dt);stun=Math.max(0,stun-dt);pulse=Math.max(0,pulse-dt);
-    move(pair,dt,.18,nextStep,arrive);
-    if(!session.playing()) return;
-    if(!grace && !stun) {
-      move(tiger,dt,.40-((3-keys.length)*.022),()=>path(tiger.tile,pair.to)[0]);
-      if(Math.hypot(tiger.x-pair.x,tiger.y-pair.y)<.64) {
-        scares++;updateLabels();
-        if(scares>=2) {
-          caption.textContent='Nos ha cortado el paso. Podemos probar por otra sala.';
-          session.finish('¡Nos ha pillado!', 'Volver a intentarlo');
-        } else {
-          // Keep the keys and give the couple a head start from the entrance.
-          tiger=actor(den);pair=actor(8*cols);route=[];held=queued=null;grace=3.5;charges=Math.max(1,charges);updateLabels();
-          caption.textContent='¡Por poco! Seguimos con las llaves y un flash desde la entrada.';
-        }
-      }
-    }
-  }
-
-  function prepareFloor() {
-    const art=!!exhibitImage?.naturalWidth;
-    if(backdrop && backdropHasArt===art) return;
-    backdropHasArt=art;
-    backdrop=document.createElement('canvas');backdrop.width=650;backdrop.height=450;
-    const c=backdrop.getContext('2d');
-    for(let y=0;y<rows;y++) for(let x=0;x<cols;x++) {
-      const px=x*cell,py=y*cell;
-      c.fillStyle=(x+y)%2?'#4b6e70':'#547978';c.fillRect(px,py,cell,cell);
-      c.strokeStyle='#acc0a53d';c.lineWidth=1;c.strokeRect(px+1,py+1,48,48);
-      c.fillStyle='#cdbf9270';
-      for(const dx of [3,46]) for(const dy of [3,46]) c.fillRect(px+dx,py+dy,1.5,1.5);
-      if(passage(x,y)) continue;
-      c.fillStyle='#243e43';c.fillRect(px+1,py+3,48,47);
-      c.fillStyle='#38575a';c.fillRect(px+2,py+1,46,44);
-      c.strokeStyle='#a99067';c.strokeRect(px+3,py+2,44,42);
-      const i=(x+2*y)%3;
-      if(art) {
-        const sw=exhibitImage.naturalWidth/3;
-        c.drawImage(exhibitImage,i*sw,0,sw,exhibitImage.naturalHeight,px+1,py,48,46);
-      } else {
-        c.fillStyle=['#e7ce9e','#bfa7da','#d3a85e'][i];c.beginPath();c.ellipse(px+25,py+22,12,9,-.3,0,Math.PI*2);c.fill();
-      }
-    }
-  }
-  function keyAt(x,y) {
-    g.save();g.translate(x,y);g.rotate(-.53);
-    g.strokeStyle='#654a30';g.lineWidth=9;g.beginPath();g.arc(-7,0,7,0,Math.PI*2);g.stroke();
-    g.strokeStyle='#ffda71';g.lineWidth=5;g.stroke();
-    g.beginPath();g.moveTo(0,0);g.lineTo(14,0);g.lineTo(14,6);g.moveTo(8,0);g.lineTo(8,5);g.stroke();g.restore();
-  }
-  function drawActor(who,isTiger) {
-    const x=(who.x+.5)*cell,y=(who.y+.5)*cell;
-    g.save();g.translate(x,y);g.scale(who.facing,1);
-    g.fillStyle='#152e3790';g.beginPath();g.ellipse(0,12,isTiger?22:17,5,0,0,Math.PI*2);g.fill();
-    if(!isTiger) {
-      g.fillStyle='#d5ead692';g.beginPath();g.ellipse(0,9,20,9,0,0,Math.PI*2);g.fill();
-    }
-    if(isTiger && tigerImage?.naturalWidth) {
-      g.drawImage(tigerImage,-27,-14,54,29);
-    } else if(!isTiger && pairImage?.naturalWidth) {
-      const sw=pairImage.naturalWidth/4;
-      const f=who.fraction===1?0:Math.floor(time*11)%4;
-      g.drawImage(pairImage,sw*f,0,sw,pairImage.naturalHeight,-22,-22,44,39);
-    } else {
-      g.fillStyle=isTiger?'#ec914a':'#f4d8bd';g.beginPath();g.arc(0,0,12,0,Math.PI*2);g.fill();
-    }
-    g.restore();
-  }
+function renderScienceMuseum(host, onFinish) {
+  const names=['Aire','Luces','Balanza','Espejo'];
+  const goals=[
+    ['Mete la pelota en el aro de la izquierda.','Ahora llévala hasta el aro de arriba a la derecha.'],
+    ['Consigue un círculo amarillo en el centro.','Cambia la mezcla hasta que el centro sea cian.'],
+    ['Equilibra la barra con las dos pesas. A la izquierda cuelgan 2 kg del tercer gancho.','La pesa de la izquierda ahora es de 3 kg. Busca otro reparto.'],
+    ['Mueve la luz hasta que en el cristal solo se vea ella.','Deja media cara de cada uno y sube mi asiento hasta que coincidan los ojos. Haz la foto.'],
+  ];
+  const colorNames=['apagado','rojo','verde','amarillo','azul','magenta','cian','blanco'];
+  const models=[
+    {done:0,power:0,angle:0,ballX:320,ballY:209},
+    {done:0,mask:0},
+    {done:0,slots:[0,0],selected:0,angle:0},
+    {done:0,mix:2,offset:2},
+  ];
+  const get=gamePage(host,8,'¿Y esto qué hace?',`
+    <div class="science-lab">
+      <div class="lab-heading"><div role="group" aria-label="Mesas del museo" class="lab-tabs">
+        ${names.map((name,i)=>`<button type="button" class="lab-tab" data-table="${i}" aria-keyshortcuts="${i+1}">${name}<span aria-hidden="true"></span></button>`).join('')}
+      </div><span class="lab-tally"></span></div>
+      <p class="lab-goal" aria-live="polite"></p>
+      <canvas class="lab-bench" width="960" height="402" role="img"></canvas>
+      <div class="lab-controls"></div>
+      <div class="lab-reading"><span></span><button class="action lab-check" type="button"></button></div>
+      <p class="lab-msg" role="status"></p>
+      <button class="action lab-finish" type="button" hidden>Terminar la visita</button>
+    </div>`);
+  const root=get('.science-lab'), tabs=[...root.querySelectorAll('.lab-tab')], tally=get('.lab-tally');
+  const goal=get('.lab-goal'), canvas=get('canvas'), ctx=canvas.getContext('2d');
+  const controls=get('.lab-controls'), reading=get('.lab-reading span'), check=get('.lab-check');
+  const message=get('.lab-msg'), finish=get('.lab-finish');
+  const listeners=new AbortController(), options={signal:listeners.signal};
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)'), faces=new Image();
+  let table=0, photo, frame=0, last=0, phase=0, drag=null;
+  ctx.scale(canvas.width/museumBench.width,canvas.height/museumBench.height);
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   function paint() {
-    prepareFloor();g.drawImage(backdrop,0,0);
-    const x=cx(exit)*cell,y=cy(exit)*cell;g.fillStyle='#243c3b';g.fillRect(x+1,y+1,48,48);
-    g.fillStyle=keys.length?'#507460':'#6ea464';g.fillRect(x+6,y+4,38,42);
-    g.strokeStyle='#e4daa2';g.lineWidth=2;g.strokeRect(x+6,y+4,38,42);
-    g.fillStyle='#f9f0bc';g.font='bold 17px sans-serif';g.textAlign='center';g.fillText('↑',x+25,22);
-    g.font='bold 9px sans-serif';g.fillText('SALIDA',x+25,36);
-    const shine=.5+.5*Math.sin(time*3);
-    for(const id of keys) {
-      const kx=(cx(id)+.5)*cell,ky=(cy(id)+.5)*cell;
-      g.fillStyle='#ffde7b30';g.beginPath();g.arc(kx,ky,17+shine*2,0,Math.PI*2);g.fill();keyAt(kx,ky);
-    }
-    g.fillStyle='#e8ebbe99';
-    for(const id of route) {g.beginPath();g.arc((cx(id)+.5)*cell,(cy(id)+.5)*cell,2.25,0,Math.PI*2);g.fill();}
-    const tx=(tiger.x+.5)*cell,ty=(tiger.y+.5)*cell;
-    g.strokeStyle=stun?'#ffdb75':'#e99269';g.lineWidth=2;g.setLineDash([4,5]);g.beginPath();g.ellipse(tx,ty+4,23,14,0,0,Math.PI*2);g.stroke();g.setLineDash([]);
-    drawActor(tiger,true);drawActor(pair,false);
-    if(stun>0) {
-      g.font='bold 17px sans-serif';g.fillStyle='#ffe39b';g.fillText('✦',tx,ty-13);
-      if(pulse>0) {g.beginPath();g.arc(tx,ty,21+(.75-pulse)*24,0,Math.PI*2);g.stroke();}
-    }
+    museumBench.draw(ctx,table,models[table],faces,phase,!reduced.matches,drag);
   }
-  const session=arcadeSession(host,get,{reset,step,paint,act,release,
-    keys:{arrowup:'up',w:'up',arrowleft:'left',a:'left',arrowdown:'down',s:'down',arrowright:'right',d:'right',' ':'flash',f:'flash'}});
-  session.onBoardTap((x,y)=>{
-    const gx=Math.floor(x/cell),gy=Math.floor(y/cell);
-    if(!passage(gx,gy)) {caption.textContent='Por la vitrina no cabemos. Toca las baldosas del pasillo.';return;}
-    held=queued=null;route=path(pair.to,gy*cols+gx);
-  });
-  reset();
-  pairImage=session.image('granada-corriendo.webp');tigerImage=session.image('tigre.webp');exhibitImage=session.image('vitrinas-museo.webp');paint();
-  return session.close;
+  function tick(now) {
+    frame=0;
+    const dt=last?Math.min((now-last)/1000,.065):0;last=now;
+    const s=models[table], follow=reduced.matches?1:1-Math.exp(-dt*9);
+    let moving=false;
+    if(table===0){
+      const target=museumBench.ballAt(s.angle,s.power);
+      s.ballX+=(target.x-s.ballX)*follow;s.ballY+=(target.y-s.ballY)*follow;
+      moving=(!reduced.matches&&s.power>0)||Math.hypot(s.ballX-target.x,s.ballY-target.y)>.2;
+    }else if(table===2){
+      const target=museumBench.tilt(s);s.angle+=(target-s.angle)*follow;
+      moving=Math.abs(s.angle-target)>.0005;
+    }
+    phase+=dt;paint();
+    if(moving)frame=requestAnimationFrame(tick);else last=0;
+  }
+  function refreshDrawing() {
+    if(!document.hidden && !frame && !listeners.signal.aborted) frame=requestAnimationFrame(tick);
+  }
+  function stopFrame() {cancelAnimationFrame(frame);frame=last=0;}
+  function range(id,label,min,max,value) {
+    return `<label class="lab-range"><span>${label} <b data-value="${id}"></b></span><input type="range" data-knob="${id}" min="${min}" max="${max}" step="1" value="${value}"></label>`;
+  }
+  const button=(cmd,label)=>`<button type="button" data-cmd="${cmd}">${label}</button>`;
+  function showTable(i) {
+    if(drag && canvas.hasPointerCapture(drag.id))canvas.releasePointerCapture(drag.id);
+    drag=null;stopFrame();table=i;message.textContent='';
+    const s=models[i];
+    if(i===0)controls.innerHTML=range('power','Potencia',0,6,s.power)+range('angle','Boquilla',-3,3,s.angle);
+    if(i===1)controls.innerHTML=['Rojo','Verde','Azul'].map((name,k)=>button('lamp'+k,name)).join('');
+    if(i===2)controls.innerHTML=`<div class="lab-weights" role="group" aria-label="Elige una pesa">${button('weight0','1 kg')}${button('weight1','2 kg')}</div>
+      <div class="lab-hooks" role="group" aria-label="Cuelga la pesa seleccionada">${[1,2,3,4].map(n=>button('hook'+n,'Gancho '+n)).join('')}</div>`;
+    if(i===3)controls.innerHTML=range('mix','Reparto de luz',0,4,s.mix)+`<div class="lab-seat">${button('raise','Subir asiento')}${button('lower','Bajar asiento')}</div>`;
+    canvas.dataset.table=String(i);
+    sync();paint();refreshDrawing();
+  }
+  function sync() {
+    const s=models[table],total=models.reduce((sum,m)=>sum+m.done,0);
+    for(const [i,tab] of tabs.entries()){
+      tab.setAttribute('aria-pressed',String(i===table));
+      tab.setAttribute('aria-label',names[i]+', '+models[i].done+' de 2 hallazgos');
+      tab.querySelector('span').textContent=models[i].done===2?' ✓':'';
+    }
+    tally.textContent=total+' / 8 hallazgos';
+    goal.textContent=s.done<2?goals[table][s.done]:'Ya tienes los dos hallazgos de esta mesa. Puedes seguir probando.';
+    finish.hidden=total!==8;check.hidden=s.done===2;
+    check.textContent=['Comprobar el aro','Comprobar la mezcla','Comprobar el equilibrio',s.done===1?'Hacer la foto':'Mirar el reflejo'][table];
+    let detail='';
+    const labels={};
+    if(table===0){
+      labels.power=s.power+' / 6';
+      labels.angle=s.angle===0?'recta':Math.abs(s.angle)+' a la '+(s.angle<0?'izquierda':'derecha');
+      if(!s.power)detail='La pelota descansa en la boquilla.';
+      else if(s.done<2){
+        const target=museumBench.jets[s.done];
+        const dy=target.power-s.power;
+        const dx=museumBench.ballAt(target.angle,target.power).x-museumBench.ballAt(s.angle,s.power).x;
+        detail=dy?'La pelota queda '+(dy>0?'por debajo':'por encima')+' del aro.':Math.abs(dx)>10?'El aro queda a la '+(dx<0?'izquierda.':'derecha.'):'La pelota queda dentro del aro.';
+      }else detail='La pelota flota en el chorro.';
+    }else if(table===1){
+      for(let k=0;k<3;k++)get('[data-cmd="lamp'+k+'"]').setAttribute('aria-pressed',String(!!(s.mask&(1<<k))));
+      detail='Centro de la pantalla · '+colorNames[s.mask];
+    }else if(table===2){
+      for(let k=0;k<2;k++)get('[data-cmd="weight'+k+'"]').setAttribute('aria-pressed',String(k===s.selected));
+      for(let k=1;k<=4;k++){
+        const w=s.slots.indexOf(k)+1;
+        get('[data-cmd="hook'+k+'"]').setAttribute('aria-label','Gancho '+k+(w?', con '+w+' kg':', libre'));
+      }
+      const t=museumBench.tilt(s);
+      detail=(t===0?'La barra está nivelada.':t<0?'Baja el lado izquierdo.':'Baja el lado derecho.')+' 1 kg '+(s.slots[0]?'en el gancho '+s.slots[0]:'en la mesa')+' · 2 kg '+(s.slots[1]?'en el gancho '+s.slots[1]:'en la mesa');
+    }else{
+      labels.mix=['Solo ella','Más luz para ella','Mitad y mitad','Más luz para él','Solo él'][s.mix];
+      detail=s.mix===0?'En el cristal solo se ve ella.':s.mix===4?'En el cristal solo se ve él.':s.offset===0?'Los ojos están a la misma altura.':'Sus ojos quedan más '+(s.offset>0?'abajo.':'arriba.');
+      get('[data-cmd="raise"]').disabled=s.offset===-3;get('[data-cmd="lower"]').disabled=s.offset===3;
+    }
+    for(const input of controls.querySelectorAll('input')){
+      const id=input.dataset.knob;input.value=s[id];input.setAttribute('aria-valuetext',labels[id]);get('[data-value="'+id+'"]').textContent=labels[id];
+    }
+    reading.textContent=detail;canvas.setAttribute('aria-label',names[table]+'. '+detail);
+  }
+  function change(cmd) {
+    const s=models[table], value=Number(cmd.slice(-1));message.textContent='';
+    if(cmd.startsWith('lamp'))s.mask^=1<<value;
+    else if(cmd.startsWith('weight'))s.selected=value;
+    else if(cmd.startsWith('hook')){
+      if(s.slots[1-s.selected]===value){message.textContent='Ese gancho ya tiene la otra pesa. Prueba uno libre.';return;}
+      s.slots[s.selected]=s.slots[s.selected]===value?0:value;
+    }else if(cmd==='raise'||cmd==='lower')s.offset=clamp(s.offset+(cmd==='raise'?-1:1),-3,3);
+    sync();refreshDrawing();
+  }
+  function visitCheck() {
+    const s=models[table],r=s.done;
+    if(r===2)return;
+    if(table===3 && !faces.naturalWidth){
+      message.textContent='Estamos cargando vuestros dibujos. Puedes probar otra mesa mientras tanto.';
+      if(faces.complete)faces.src='recuerdos/espejo-granada.webp';
+      return;
+    }
+    const jet=museumBench.jets[r];
+    const valid=[
+      ()=>s.power===jet.power && s.angle===jet.angle,
+      ()=>s.mask===(r===0?3:6),
+      ()=>s.slots.every(Boolean) && museumBench.tilt(s)===0,
+      ()=>r===0?s.mix===0:s.mix===2 && s.offset===0,
+    ][table]();
+    if(!valid){
+      message.textContent=[
+        'Prueba a cambiar la fuerza del aire o a girar la boquilla.',
+        r===0?'Prueba a encender el rojo y el verde juntos.':'Prueba el verde y el azul juntos.',
+        'Cuelga las dos pesas a la derecha. Cuanto más lejos del centro, más baja ese lado.',
+        r===0?'Lleva toda la luz hacia ella.':'Reparte la luz por igual y alinea los ojos con el asiento.',
+      ][table];return;
+    }
+    if(table===3 && r===1){
+      paint();
+      const print=document.createElement('canvas');
+      print.width=640;print.height=360;
+      print.getContext('2d').drawImage(canvas,144,6,672,378,0,0,640,360);
+      photo={src:print.toDataURL('image/jpeg',.9),alt:'Vuestros retratos de Granada, mitad y mitad en el espejo del museo.'};
+    }
+    s.done++;sync();refreshDrawing();
+    message.textContent=[
+      ['¡Ha entrado! El segundo aro está más alto.','Has alcanzado los dos aros.'],
+      ['¡Amarillo! Ahora prueba con otro par de focos.','¡Cian! Ya tienes las dos mezclas.'],
+      ['¡En equilibrio! Vamos a poner un kilo más a la izquierda.','Las dos cargas han quedado en equilibrio.'],
+      ['Ahí está ella. Ahora te toca salir a ti también.','¡Ya tenemos la foto del espejo!'],
+    ][table][r];
+    if(!finish.hidden)finish.focus({preventScroll:true});
+    else if(s.done===2)tabs[models.findIndex(m=>m.done<2)].focus({preventScroll:true});
+  }
+  root.addEventListener('click',e=>{
+    const tab=e.target.closest('[data-table].lab-tab'),cmd=e.target.closest('[data-cmd]');
+    if(tab)showTable(Number(tab.dataset.table));else if(cmd)change(cmd.dataset.cmd);
+  },options);
+  controls.addEventListener('input',e=>{
+    if(!e.target.matches('input[type=range]'))return;
+    models[table][e.target.dataset.knob]=Number(e.target.value);message.textContent='';sync();refreshDrawing();
+  },options);
+  root.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||!['1','2','3','4'].includes(e.key))return;
+    e.preventDefault();const i=Number(e.key)-1;showTable(i);tabs[i].focus({preventScroll:true});
+  },options);
+  const point=e=>{
+    const r=canvas.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*museumBench.width/r.width,y:(e.clientY-r.top)*museumBench.height/r.height};
+  };
+  function nearestHook(p) {
+    for(let n=1;n<=4;n++){
+      const h=museumBench.hook(n,models[2].angle);
+      if(Math.abs(p.x-h.x)<24 && p.y>h.y-36 && p.y<h.y+68)return n;
+    }
+    return 0;
+  }
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.button!==0||drag)return;
+    const p=point(e),s=models[table];
+    if(table===1){
+      const i=museumBench.lightX.findIndex(x=>Math.abs(p.x-x)<48);if(i>=0 && p.y>185)change('lamp'+i);
+    }else if(table===2){
+      const slot=nearestHook(p), selected=slot?s.slots.indexOf(slot):s.slots.findIndex((value,i)=>!value && p.y>198 && Math.abs(p.x-(465+i*55))<30);
+      if(selected>=0){
+        change('weight'+selected);drag={id:e.pointerId,weight:selected,x:p.x,y:p.y};canvas.setPointerCapture(e.pointerId);refreshDrawing();
+      }else if(slot){
+        change('hook'+slot);
+      }
+    }else if((table===0 && p.y>191 && Math.abs(p.x-320)<80)||(table===3 && p.x>170 && p.x<470)){
+      drag={id:e.pointerId,x:p.x,y:p.y,initial:table===0?s.angle:s.offset};canvas.setPointerCapture(e.pointerId);
+    }else if(table===3 && p.y>86 && p.y<161){
+      if(p.x<175)s.mix=clamp(s.mix-1,0,4);else if(p.x>465)s.mix=clamp(s.mix+1,0,4);
+      message.textContent='';sync();refreshDrawing();
+    }
+  },options);
+  canvas.addEventListener('pointermove',e=>{
+    if(drag?.id!==e.pointerId)return;
+    const p=point(e),s=models[table];
+    if(table===2){drag.x=p.x;drag.y=p.y;refreshDrawing();return;}
+    if(table===0)s.angle=clamp(drag.initial+Math.round((p.x-drag.x)/24),-3,3);
+    else s.offset=clamp(drag.initial+Math.round((p.y-drag.y)/15),-3,3);
+    message.textContent='';sync();refreshDrawing();
+  },options);
+  canvas.addEventListener('pointerup',e=>{
+    if(drag?.id!==e.pointerId || table!==2)return;
+    const p=point(e),s=models[2],slot=nearestHook(p);
+    if(slot && s.slots[1-drag.weight]!==slot)s.slots[drag.weight]=slot;
+    else if(!slot && p.y>190)s.slots[drag.weight]=0;
+    else if(slot)message.textContent='Ese gancho ya tiene la otra pesa.';
+    sync();
+  },options);
+  canvas.addEventListener('lostpointercapture',()=>{drag=null;refreshDrawing();},options);
+  check.addEventListener('click',visitCheck,options);
+  finish.addEventListener('click',()=>onFinish(photo),options);
+  faces.addEventListener('load',()=>{
+    if(table===3)message.textContent='';
+    refreshDrawing();
+  },options);
+  faces.src='recuerdos/espejo-granada.webp';
+  reduced.addEventListener('change',refreshDrawing,options);
+  document.addEventListener('visibilitychange',()=>document.hidden?stopFrame():refreshDrawing(),options);
+  showTable(0);
+  return ()=>{stopFrame();listeners.abort();};
 }
