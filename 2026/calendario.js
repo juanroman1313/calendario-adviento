@@ -258,6 +258,30 @@ function focusDoorTitle() {
   content.querySelector('#door-title').focus({ preventScroll: true });
 }
 
+function prepareRevealSound(filename) {
+  const music = document.querySelector('#background-audio');
+  const sound = new Audio('audio/' + filename);
+  sound.hidden = true;
+  sound.volume = .8;
+  dialog.append(sound);
+  const syncMute = () => { sound.muted = music.muted || document.hidden; };
+  music.addEventListener('volumechange', syncMute);
+  document.addEventListener('visibilitychange', syncMute);
+  stopGame = () => {
+    music.removeEventListener('volumechange', syncMute);
+    document.removeEventListener('visibilitychange', syncMute);
+    sound.pause();
+    sound.removeAttribute('src');
+    sound.load();
+    sound.remove();
+  };
+  return (start = 0) => {
+    syncMute();
+    sound.currentTime = start;
+    sound.play().catch(() => {}); // La animación también funciona si el navegador bloquea el audio.
+  };
+}
+
 function renderAnniversaryEnvelope(showGuide) {
   content.innerHTML = `
     <article class="anniversary-envelope">
@@ -272,10 +296,13 @@ function renderAnniversaryEnvelope(showGuide) {
       <button type="button" class="action">Desvelar sorpresa</button>
     </article>`;
   const envelope = content.querySelector('.anniversary-envelope');
+  const playPaper = prepareRevealSound('abrir-sobre.mp3');
   envelope.querySelector('.action').addEventListener('click', async event => {
     event.currentTarget.setAttribute('aria-disabled', 'true');
     envelope.classList.add('is-opening');
     const animations = envelope.getAnimations?.({ subtree: true }) || [];
+    // Sin animaciones se muestra el vale al instante y solo se oye el golpe del sello.
+    playPaper(animations.length ? 0 : 6.58);
     await Promise.allSettled(animations.map(animation => animation.finished));
     if (!dialog.open || envelope.parentElement !== content) return;
     content.innerHTML = `
@@ -294,6 +321,7 @@ function renderAnniversaryEnvelope(showGuide) {
       </article>`;
     focusDoorTitle();
     content.querySelector('.voucher-number').addEventListener('click', () => {
+      endGame();
       showGuide();
       focusDoorTitle();
     }, { once: true });
@@ -379,6 +407,7 @@ function renderMusic() {
   const player = content.querySelector('audio');
   const listen = content.querySelector('.audio-toggle');
   const playback = content.querySelector('progress');
+  const playTickets = prepareRevealSound('revelar-entradas.mp3');
   let stage = 1;
   let playbackRequest = 0;
 
@@ -447,6 +476,7 @@ function renderMusic() {
       playbackRequest += 1;
       player.pause();
       revealGift();
+      playTickets();
       return;
     }
     feedback.textContent = addTrack()
@@ -460,7 +490,7 @@ function renderMusic() {
 function revealGift() {
   placeMusicControl(true);
   content.innerHTML = `
-    <div class="music">
+    <div class="music concert-gift">
       <p class="gift-kicker">Nuestro aniversario · 12 de diciembre</p>
       <h2 id="door-title" class="dialog-heading" tabindex="-1">¡Era Tu calorro!</h2>
       <div class="ticket">

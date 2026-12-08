@@ -382,24 +382,40 @@ p, h1, h2 { margin: 0; }
   font: 600 .85rem/1 ui-monospace, monospace; letter-spacing: .05em; white-space: nowrap;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .is-opening .mail-seal { animation: lift-wax .32s ease-in both; }
-  .is-opening .mail-flap { animation: open-paper-flap .66s .18s ease-in-out both; }
-  .is-opening .mail-insert { animation: draw-voucher .9s .64s cubic-bezier(.22,.7,.25,1) both; }
-  .is-opening .paper-mail { animation: lower-envelope .65s .98s ease-in both; }
-  .is-opening :is(.action, .dialog-heading, .door-kicker) { animation: fade-envelope-type .35s ease-out both; }
-  .jump-voucher { animation: settle-voucher .48s cubic-bezier(.2,.8,.2,1) both; }
-  .voucher-stamp { animation: ink-stamp .35s .35s ease-out both; }
-  @keyframes lift-wax { to { opacity: 0; transform: translate(1rem,-.8rem) rotate(18deg) scale(1.12); } }
+  /* La apertura dura 5,2 s. El golpe de tinta cae a los 6,62 s en abrir-sobre.mp3. */
+  .is-opening .mail-seal { animation: lift-wax 1.15s ease-in-out both; }
+  .is-opening .mail-flap { animation: open-paper-flap 1.5s .95s ease-in-out both; }
+  .is-opening .mail-insert { animation: draw-voucher 2.35s 2.25s ease-in-out both; }
+  .is-opening .paper-mail { animation: lower-envelope 1.2s 4s ease-in both; }
+  .is-opening :is(.action, .dialog-heading, .door-kicker) { animation: fade-envelope-type .85s ease-out both; }
+  .jump-voucher { animation: settle-voucher 1.18s cubic-bezier(.2,.8,.2,1) both; }
+  .voucher-stamp { animation: ink-stamp .65s 1.08s ease-out both; }
+  .concert-gift .ticket { animation: unfold-tickets 1.65s .2s cubic-bezier(.22,.72,.24,1) both; }
+  .concert-gift .ticket-stub { animation: print-caption .65s 1.15s ease-out both; }
+  @keyframes lift-wax {
+    32% { transform: rotate(-6deg); }
+    50% { transform: translate(.12rem,-.15rem) rotate(4deg); }
+    to { opacity: 0; transform: translate(1rem,-.8rem) rotate(18deg) scale(1.12); }
+  }
   @keyframes open-paper-flap { to { transform: rotateX(174deg); } }
   @keyframes draw-voucher {
     0% { opacity: 0; transform: translateY(8%); }
-    18% { opacity: 1; }
+    16% { opacity: 1; }
+    36%, 42% { opacity: 1; transform: translateY(-27%) rotate(2deg); }
     100% { opacity: 1; transform: translateY(-81%) rotate(5deg); }
   }
   @keyframes lower-envelope { to { opacity: 0; transform: translateY(16%) rotate(1deg); } }
   @keyframes fade-envelope-type { to { opacity: 0; } }
   @keyframes settle-voucher { from { opacity: 0; transform: translateY(.85rem) rotate(-2deg) scale(.96); } }
-  @keyframes ink-stamp { from { opacity: 0; transform: rotate(16deg) scale(1.23); } }
+  @keyframes ink-stamp {
+    from { opacity: 0; transform: rotate(16deg) scale(1.3); }
+    52% { opacity: 1; transform: rotate(8deg) scale(.96); }
+  }
+  @keyframes unfold-tickets {
+    from { opacity: 0; transform: perspective(35rem) translateY(1.2rem) rotateX(-15deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes print-caption { from { opacity: 0; } }
 }
 
 @media (max-width: 48rem) {
