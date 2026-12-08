@@ -45,6 +45,7 @@ const days = [
   {
     paper: 'pink', art: 'lola', label: 'Lola Índigo',
     description: 'Nuestro selfie delante del escenario, con sus arcos al fondo.',
+    dedication: '¡Qué conciertazo fue el de Lola Índigo! Me encantó ir con mi Reina y más me gustó verte tan contenta cantando, jeje. Te amaré de por vida.',
   },
   { paper: 'green', art: 'weights', label: 'Gym · Una serie juntos' },
   {
@@ -152,7 +153,7 @@ function refreshCalendar() {
   status.hidden = false;
 }
 
-function note(title, { day, art, description, message, song, photo, onReplay } = {}) {
+function note(title, { day, art, description, message, song, photo, result, onReplay } = {}) {
   const article = document.createElement('article');
   article.className = 'note';
   if (day) {
@@ -190,6 +191,12 @@ function note(title, { day, art, description, message, song, photo, onReplay } =
     copy.className = 'note-message';
     copy.textContent = message;
     article.append(copy);
+  }
+  if (result) {
+    const score = document.createElement('p');
+    score.className = 'note-result';
+    score.textContent = result;
+    article.append(score);
   }
   const player = song ? document.createElement('audio') : null;
   if (player) {
@@ -242,10 +249,10 @@ function startDay(day, guide, keyboard) {
   endGame();
   const { label, art, description, dedication, letter } = days[day - 1];
   placeMusicControl(true, [3, 9, 12].includes(day));
-  function showDedication(photo, title = 'Para Mi Reina') {
+  function showDedication(photo, { title = 'Para Mi Reina', ...details } = {}) {
     endGame();
     note(title, {
-      day, message: dedication, photo, ...letter,
+      day, message: dedication, photo, ...letter, ...details,
       onReplay: () => startDay(day, guide, false),
     });
   }
@@ -264,11 +271,11 @@ function startDay(day, guide, keyboard) {
   } else if (day === 7) {
     stopGame = renderHike(content, showDedication);
   } else if (day === 8) {
-    stopGame = renderScienceMuseum(content, photo => showDedication(photo, dedication ? 'Para Mi Reina' : 'Una tarde en el museo'));
+    stopGame = renderScienceMuseum(content, photo => showDedication(photo, { title: dedication ? 'Para Mi Reina' : 'Una tarde en el museo' }));
   } else if (day === 11) {
     stopGame = renderEli(content);
   } else if (day === 9) {
-    stopGame = renderConcert(content, description);
+    stopGame = renderConcert(content, result => showDedication(undefined, { art, description, result }));
   } else if (day === 10) {
     stopGame = renderGym(content);
   } else if (day === days.length) {

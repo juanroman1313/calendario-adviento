@@ -23,7 +23,7 @@ function concertSteps(song) {
   ).flat());
 }
 
-function renderConcert(host, memoryDescription) {
+function renderConcert(host, onFinish) {
   const arrows = ['←', '↓', '↑', '→'];
   const names = ['Izquierda', 'Abajo', 'Arriba', 'Derecha'];
   const keys = ['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'];
@@ -45,9 +45,6 @@ function renderConcert(host, memoryDescription) {
           ${names.map((name, lane) => `<button class="dance-pad lane-${lane}" type="button" aria-label="${name}"><span aria-hidden="true">${arrows[lane]}</span></button>`).join('')}
         </div>
       </div>
-      <div class="dance-memory" hidden>
-        <span class="art art--lola" role="img"></span>
-      </div>
       <p class="dance-status" role="status"></p>
       <div class="dance-footer">
         <p class="dance-instructions">Cuando una flecha llegue al círculo, pulsa esa tecla o tócala abajo.</p>
@@ -67,7 +64,6 @@ function renderConcert(host, memoryDescription) {
   const message = find('.dance-status');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   find('.dance-song').textContent = concertSong.title;
-  find('.dance-memory .art').setAttribute('aria-label', memoryDescription);
   const events = new AbortController();
   const listener = { signal: events.signal };
   const steps = concertSteps(concertSong);
@@ -82,9 +78,6 @@ function renderConcert(host, memoryDescription) {
       lanes[0].querySelector('.dance-target').offsetHeight / 2;
   }
   function reset() {
-    find('.dance-game').hidden = false;
-    find('.dance-memory').hidden = true;
-    find('.dance-instructions').hidden = false;
     hits = combo = best = 0;
     lastHit = feedbackUntil = -10;
     lastLane = -1;
@@ -104,14 +97,7 @@ function renderConcert(host, memoryDescription) {
   function finish() {
     if (state !== 'playing') return;
     state = 'finished';
-    audio.pause();
-    cancelAnimationFrame(frame);
-    find('.dance-game').hidden = true;
-    find('.dance-instructions').hidden = true;
-    find('.dance-memory').hidden = false;
-    message.textContent = `${hits} de ${steps.length} pasos a tiempo. Tu mejor racha fue de ${best}.`;
-    toggle.textContent = 'Volver a bailar';
-    toggle.focus({ preventScroll: true });
+    onFinish(`${hits} de ${steps.length} pasos a tiempo. Tu mejor racha fue de ${best}.`);
   }
   function tick() {
     if (state !== 'playing') return;

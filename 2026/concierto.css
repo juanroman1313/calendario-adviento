@@ -26,11 +26,7 @@
 .dance-footer { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-top: .8rem; }
 .dance-instructions { max-width: 33ch; font-size: .92rem; line-height: 1.35; }
 .dance-status:empty { display: none; }
-.dance-status { margin-top: .5rem; color: var(--wine); font-size: .9rem; }
-.dance-memory { text-align: center; }
-.dance-memory .art { width: min(17rem, 75%, 42dvh); margin: .4rem auto; }
-.concert:has(.dance-memory:not([hidden])) .dance-footer { justify-content: center; }
-.concert:has(.dance-memory:not([hidden])) .dance-status { text-align:center; font-weight:650; }
+.dance-status, .note-result { margin-top: .5rem; color: var(--wine); font-size: .9rem; }
 @media(max-height: 38rem) {
   .dance-stage { height: clamp(3.25rem, 15dvh, 5.8rem); object-fit: cover; }
   .dance-board { height: clamp(5rem, 20dvh, 7rem); }
