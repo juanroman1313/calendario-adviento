@@ -36,7 +36,7 @@ function plazaChild({hair,skin,top,pants,band,style}) {
     </g></svg>`;
 }
 
-function renderEli(host) {
+function renderEli(host, onFinish) {
   const get = gamePage(host, 11, '¿Dónde está Eli?', `
     <div class="plaza-brief"><span class="plaza-sample">${plazaChild(plazaChildren[0])}</span>
       <p>Busca el lazo rojo y el peto azul.</p></div>
@@ -47,13 +47,13 @@ function renderEli(host) {
       <div class="plaza-picture"><img src="recuerdos/plaza-eli.webp" alt="Una plaza andaluza con una terraza, una fuente, naranjos y gente bailando."></div>
     </div>
     <p class="play-message" role="status"></p>
-    <div class="plaza-memory" hidden><span class="art art--eli" role="img" aria-label="Dos manos adultas sostienen una mano pequeña"></span><p>Los tres de la mano.</p></div>
-    <button type="button" class="action plaza-next" hidden></button>`);
+    <button type="button" class="action plaza-next" hidden>Siguiente escondite</button>`);
   const picture = get('.plaza-picture'), frame = get('.plaza-frame'), status = get('.play-message');
   const roundLabel = get('.plaza-round'), zoom = get('.plaza-zoom'), hint = get('.plaza-hint');
-  const next = get('.plaza-next'), memory = get('.plaza-memory');
+  const next = get('.plaza-next');
   const events = new AbortController(), listener = {signal:events.signal};
-  let round, spots, target, found, enlarged = false;
+  const spots = shuffled(plazaPlaces.map((_,i) => i));
+  let round = 0, target, found, enlarged = false;
   function shuffled(items) {
     const result = [...items];
     for (let i = result.length - 1; i > 0; i--) {
@@ -85,13 +85,8 @@ function renderEli(host) {
       picture.append(figure);
     });
     roundLabel.textContent = 'Búsqueda ' + (round+1) + ' de 3';
-    hint.disabled = false; next.hidden = true; memory.hidden = true;
+    hint.disabled = false; next.hidden = true;
     status.textContent = round ? 'Se ha cambiado de sitio. ¿La ves?' : '';
-  }
-  function restart() {
-    round = 0; spots = shuffled(plazaPlaces.map((_,i) => i));
-    if (enlarged) magnify(false);
-    setRound();
   }
   hint.addEventListener('click', () => { status.textContent = plazaPlaces[target].clue; },listener);
   zoom.addEventListener('click', () => magnify(!enlarged),listener);
@@ -111,16 +106,19 @@ function renderEli(host) {
     if (!candidate || Number(candidate.dataset.place) !== target) {
       status.textContent = 'Esa no es. Mira el lazo y el peto.'; return;
     }
-    found = true; candidate.classList.add('spotted'); hint.disabled = true;
-    status.textContent = round === 2 ? '¡Has encontrado a Eli las tres veces!' : '¡Ahí está Eli!';
-    next.hidden = false; memory.hidden = round !== 2;
-    next.textContent = round === 2 ? 'Volver a buscar' : 'Siguiente escondite';
+    found = true;
+    if (round === 2) { onFinish(); return; }
+    candidate.classList.add('spotted'); hint.disabled = true;
+    status.textContent = '¡Ahí está Eli!';
+    next.hidden = false;
     next.focus({preventScroll:true});
   },listener);
   next.addEventListener('click', () => {
-    if (round === 2) restart(); else { round++; if (enlarged) magnify(false); setRound(); }
+    round++;
+    if (enlarged) magnify(false);
+    setRound();
     frame.focus({preventScroll:true});
   },listener);
-  restart();
+  setRound();
   return () => events.abort();
 }

@@ -95,8 +95,6 @@
 .plaza-child svg { display: block; height: 100%; width: auto; max-width: none; pointer-events: none; }
 .plaza-child.spotted, .plaza-child:focus-visible { outline: 3px dashed #6c233e; outline-offset: 2px; background: #fff2c76b; }
 .plaza-next { margin-top: .5rem; }
-.plaza-memory { display: flex; gap: .7rem; align-items: center; margin: .4rem 0; font: italic 500 1.25rem var(--display); }
-.plaza-memory .art { width: 4.4rem; flex: none; }
 .sing-stage {
   isolation: isolate; display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1fr); align-items: center;
   min-height: 10rem; padding: .8rem 1rem .2rem; background: #5d2939; color: #ffeac1;

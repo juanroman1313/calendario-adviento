@@ -54,6 +54,7 @@ const days = [
   {
     paper: 'berry', art: 'eli', label: 'Con Eli',
     description: 'Dos manos adultas sostienen una mano pequeña.',
+    dedication: '¡Qué bonito es cada vez que salimos con Eli! Me encanta esta experiencia de «papis». Me encantas tanto cuando te pones a jugar con ella como cuando le regañas. Eres monísima siempre. Te amaré hasta el fin de los días.',
   },
   { paper: 'gold', art: 'envelope', label: 'Nuestro aniversario' },
 ];
@@ -275,12 +276,12 @@ function startDay(day, guide, keyboard) {
     stopGame = renderHike(content, showDedication);
   } else if (day === 8) {
     stopGame = renderScienceMuseum(content, photo => showDedication(photo, { title: dedication ? 'Para Mi Reina' : 'Una tarde en el museo' }));
-  } else if (day === 11) {
-    stopGame = renderEli(content);
   } else if (day === 9) {
     stopGame = renderConcert(content, result => showDedication(undefined, { art, description, result }));
   } else if (day === 10) {
     stopGame = renderGym(content, result => showDedication(undefined, { art, result }));
+  } else if (day === 11) {
+    stopGame = renderEli(content, () => showDedication(undefined, { art, description, result: 'Los tres de la mano.' }));
   } else if (day === days.length) {
     renderMusic();
   } else if (label) {
