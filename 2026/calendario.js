@@ -284,6 +284,7 @@ function renderAnniversaryEnvelope(showGuide) {
         <div class="voucher-body">
           <p>Vale regalo</p>
           <h2 id="door-title" tabindex="-1"><span>Un salto de</span> puenting</h2>
+          <p class="voucher-place"><strong>Puente de la Ventilla</strong> · Ronda (Málaga)</p>
           <p class="voucher-date">Fecha del salto <strong>A elegir</strong></p>
         </div>
         <footer class="voucher-stub">
