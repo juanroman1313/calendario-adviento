@@ -263,16 +263,28 @@ function renderAnniversaryEnvelope(showGuide) {
     <article class="anniversary-envelope">
       <p class="door-kicker">12 de diciembre</p>
       <h2 id="door-title" class="dialog-heading" tabindex="-1">Nuestro aniversario</h2>
-      <span class="art art--envelope" aria-hidden="true"></span>
+      <div class="paper-mail" aria-hidden="true">
+        <span class="mail-flap"></span>
+        <span class="mail-insert"></span>
+        <span class="mail-pocket"></span>
+        <span class="mail-seal">♥</span>
+      </div>
       <button type="button" class="action">Desvelar sorpresa</button>
     </article>`;
-  content.querySelector('.action').addEventListener('click', () => {
+  const envelope = content.querySelector('.anniversary-envelope');
+  envelope.querySelector('.action').addEventListener('click', async event => {
+    event.currentTarget.setAttribute('aria-disabled', 'true');
+    envelope.classList.add('is-opening');
+    const animations = envelope.getAnimations?.({ subtree: true }) || [];
+    await Promise.allSettled(animations.map(animation => animation.finished));
+    if (!dialog.open || envelope.parentElement !== content) return;
     content.innerHTML = `
       <article class="jump-voucher">
-        <div class="voucher-view" aria-hidden="true"></div>
+        <div class="voucher-view" aria-hidden="true"><span class="voucher-stamp"><b>1</b>salto</span></div>
         <div class="voucher-body">
           <p>Vale regalo</p>
-          <h2 id="door-title" tabindex="-1">Un salto de puenting</h2>
+          <h2 id="door-title" tabindex="-1"><span>Un salto de</span> puenting</h2>
+          <p class="voucher-date">Fecha del salto <strong>A elegir</strong></p>
         </div>
         <footer class="voucher-stub">
           <span>Para Mi Reina</span>

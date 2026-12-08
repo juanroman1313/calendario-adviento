@@ -307,30 +307,69 @@ p, h1, h2 { margin: 0; }
 .track-original { color: var(--wine); font-size: .9rem; text-underline-offset: .2rem; }
 
 .anniversary-envelope { text-align: center; padding-block: .5rem; }
-.anniversary-envelope .art { width: min(60%, 11rem); margin: .25rem auto 1rem; }
+.paper-mail {
+  position: relative; isolation: isolate; perspective: 700px;
+  width: min(76%, 16rem); aspect-ratio: 1.68; margin: 2rem auto 1.75rem;
+  transform: rotate(-4deg); border-radius: .2rem;
+  background: var(--paper-noise), #955b49;
+  box-shadow: .1rem .25rem .4rem #5b332b4a;
+}
+.mail-flap, .mail-pocket, .mail-insert { position: absolute; inset: 0; border-radius: inherit; }
+.mail-flap {
+  z-index: 1; bottom: 30%; transform-origin: center top;
+  clip-path: polygon(0 0, 100% 0, 52% 99%, 49% 100%);
+  background: var(--paper-noise), linear-gradient(#f5d6ac, #d6a17d);
+}
+.mail-insert {
+  z-index: 2; inset: 8% 5% 4%; opacity: 0;
+  border: .25rem solid #f7eed5; border-bottom-width: 1.35rem;
+  background: #d3cbaf url('recuerdos/salto-puenting.webp') center / cover;
+  box-shadow: 0 1px 5px #462e2a53;
+}
+.mail-pocket {
+  z-index: 3; overflow: hidden;
+  clip-path: polygon(0 0, 50% 65%, 100% 0, 100% 100%, 0 100%);
+  background: var(--paper-noise), linear-gradient(110deg, #edc7a0, #e7b891 53%, #d2a07e);
+}
+.mail-pocket::after {
+  content: ''; position: absolute; inset: 12% 0 0;
+  clip-path: polygon(0 100%, 50% 21%, 100% 100%);
+  background: var(--paper-noise), linear-gradient(0deg, #f3d9b7, #dfb28d);
+}
+.mail-seal {
+  position: absolute; z-index: 4; left: 50%; top: 60%; translate: -50% -50%;
+  display: grid; place-items: center; width: 2.8rem; aspect-ratio: 1;
+  border: 3px double #c16f6f; border-radius: 47% 54% 46% 52%;
+  color: #eb9a92; font: 1.45rem/1 Georgia, serif; text-shadow: 0 1px #510f26;
+  background: radial-gradient(at 34% 25%, #b34e58, #842d43 70%, #681c34);
+  box-shadow: .08rem .14rem .16rem #46182972, inset 0 0 0 2px #8f3546;
+}
 .jump-voucher {
   margin: 1.3rem 0 .4rem;
   color: #224d42;
   background: var(--paper-noise), #f8eed3;
   border: 1px solid #718877;
-  box-shadow: .2rem .25rem 0 #49695727;
+  box-shadow: .12rem .16rem 0 #d9cdb4, .18rem .28rem 0 #ebdfc4, .2rem .5rem 1rem #50352223;
 }
 .voucher-view {
-  position: relative; overflow: hidden; aspect-ratio: 3.2;
+  position: relative; aspect-ratio: 2.35; margin: .42rem .42rem 0;
   border-bottom: 3px double #355e50;
-  background: url('recuerdos/vado-sendero.webp') center / cover;
+  background: #b8b59a url('recuerdos/salto-puenting.webp') center / cover;
 }
-/* Pasarela de madera vista desde arriba, de una orilla a la otra. */
-.voucher-view::before {
-  content: ''; position: absolute; inset: 36% -5% auto; height: 23%;
-  transform: rotate(-8deg);
-  background: repeating-linear-gradient(90deg, #6e5038 0 2px, #d9b786 2px 6px, #bf996a 6px 12px);
-  border-block: 3px solid #5b4534;
-  box-shadow: 0 .4rem .3rem #21494c59;
+.voucher-stamp {
+  position: absolute; right: 4%; bottom: -1.45rem; transform: rotate(9deg);
+  display: grid; align-content: center; justify-items: center; width: clamp(3.2rem, 11vw, 4.25rem); aspect-ratio: 1;
+  border: 4px double #e8ddb3; border-radius: 50%; outline: 1px solid #2e574b;
+  background: var(--paper-noise), #305a4e; color: #fff3d3;
+  font: 700 .62rem/1 var(--body); text-transform: uppercase; letter-spacing: .12em;
 }
+.voucher-stamp b { font: 650 1.7rem/.95 var(--display); letter-spacing: 0; }
 .voucher-body { padding: clamp(1rem, 5vw, 1.7rem); }
-.voucher-body p { font: 700 .74rem/1.3 var(--body); text-transform: uppercase; letter-spacing: .16em; }
-.voucher-body h2 { margin-top: .5rem; font: 650 clamp(2.15rem, 7vw, 3.4rem)/1.02 var(--display); letter-spacing: -.05em; text-wrap: balance; }
+.voucher-body > p:first-child { font: 700 .74rem/1.3 var(--body); text-transform: uppercase; letter-spacing: .16em; }
+.voucher-body h2 { margin: .65rem 0 .8rem; font: 650 clamp(2.45rem, 8vw, 3.75rem)/.97 var(--display); letter-spacing: -.055em; }
+.voucher-body h2 span { display: block; margin-bottom: .12rem; font: italic 500 clamp(1.25rem, 4vw, 1.65rem)/1.1 var(--display); letter-spacing: -.02em; }
+.voucher-date { font-size: .82rem; }
+.voucher-date strong { margin-left: .5rem; }
 .voucher-stub {
   display: flex; align-items: center; justify-content: space-between; gap: .6rem;
   padding: .2rem clamp(.8rem, 4vw, 1.5rem); border-top: 1px dashed #718877;
@@ -340,6 +379,26 @@ p, h1, h2 { margin: 0; }
   min-height: 2.75rem; padding: 0 .25rem; border: 0; border-radius: 0;
   color: inherit; background: transparent; cursor: default;
   font: 600 .85rem/1 ui-monospace, monospace; letter-spacing: .05em; white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-opening .mail-seal { animation: lift-wax .32s ease-in both; }
+  .is-opening .mail-flap { animation: open-paper-flap .66s .18s ease-in-out both; }
+  .is-opening .mail-insert { animation: draw-voucher .9s .64s cubic-bezier(.22,.7,.25,1) both; }
+  .is-opening .paper-mail { animation: lower-envelope .65s .98s ease-in both; }
+  .is-opening :is(.action, .dialog-heading, .door-kicker) { animation: fade-envelope-type .35s ease-out both; }
+  .jump-voucher { animation: settle-voucher .48s cubic-bezier(.2,.8,.2,1) both; }
+  .voucher-stamp { animation: ink-stamp .35s .35s ease-out both; }
+  @keyframes lift-wax { to { opacity: 0; transform: translate(1rem,-.8rem) rotate(18deg) scale(1.12); } }
+  @keyframes open-paper-flap { to { transform: rotateX(174deg); } }
+  @keyframes draw-voucher {
+    0% { opacity: 0; transform: translateY(8%); }
+    18% { opacity: 1; }
+    100% { opacity: 1; transform: translateY(-81%) rotate(5deg); }
+  }
+  @keyframes lower-envelope { to { opacity: 0; transform: translateY(16%) rotate(1deg); } }
+  @keyframes fade-envelope-type { to { opacity: 0; } }
+  @keyframes settle-voucher { from { opacity: 0; transform: translateY(.85rem) rotate(-2deg) scale(.96); } }
+  @keyframes ink-stamp { from { opacity: 0; transform: rotate(16deg) scale(1.23); } }
 }
 
 @media (max-width: 48rem) {
