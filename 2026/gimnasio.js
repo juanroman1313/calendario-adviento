@@ -1,4 +1,4 @@
-function renderGym(host) {
+function renderGym(host, onFinish) {
   const get=gamePage(host,10,'Una serie juntos',`
     <p class="arc-intro gym-guide"></p>
     <div class="arc-readout"><b class="gym-station"></b><span class="gym-score"></span></div>
@@ -74,9 +74,9 @@ function renderGym(host) {
   function count() {
     reps++;assisted=false;flash=.65;
     if(reps===perStation && set===2) {
-      phase='done';say('');buttons();
-      caption.textContent=misses===0?'Las nueve a la primera.':'Nueve repeticiones entre los dos. La última, con las dos pesas arriba.';
-      session.finish('¡Circuito completo!', 'Volver al gimnasio');return;
+      phase='done';
+      onFinish(misses===0?'Las nueve a la primera.':'Nueve repeticiones entre los dos. La última, con las dos pesas arriba.');
+      return;
     }
     if(reps===perStation) {
       set++;reps=0;helpLeft=true;

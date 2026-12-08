@@ -47,7 +47,10 @@ const days = [
     description: 'Nuestro selfie delante del escenario, con sus arcos al fondo.',
     dedication: '¡Qué conciertazo fue el de Lola Índigo! Me encantó ir con mi Reina y más me gustó verte tan contenta cantando, jeje. Te amaré de por vida.',
   },
-  { paper: 'green', art: 'weights', label: 'Gym · Una serie juntos' },
+  {
+    paper: 'green', art: 'weights', label: 'Gym · Una serie juntos',
+    dedication: 'Me está encantando poder ir al gym contigo. Me cuesta muchísimo menos ir porque sé que si voy te veo y eso ya compensa todo. Te quiero infinito, mi Reina.',
+  },
   {
     paper: 'berry', art: 'eli', label: 'Con Eli',
     description: 'Dos manos adultas sostienen una mano pequeña.',
@@ -277,7 +280,7 @@ function startDay(day, guide, keyboard) {
   } else if (day === 9) {
     stopGame = renderConcert(content, result => showDedication(undefined, { art, description, result }));
   } else if (day === 10) {
-    stopGame = renderGym(content);
+    stopGame = renderGym(content, result => showDedication(undefined, { art, result }));
   } else if (day === days.length) {
     renderMusic();
   } else if (label) {
