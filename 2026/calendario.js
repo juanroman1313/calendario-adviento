@@ -242,11 +242,49 @@ function openDoor(day) {
     return;
   }
   endGame();
-  renderGameGuide(content, day, days[day - 1], (guide, keyboard) => startDay(day, guide, keyboard));
+  const showGuide = () => renderGameGuide(content, day, days[day - 1], (guide, keyboard) => startDay(day, guide, keyboard));
+  if (day === 12) {
+    renderAnniversaryEnvelope(showGuide);
+  } else {
+    showGuide();
+  }
   placeMusicControl(true);
   dialog.showModal();
+  focusDoorTitle();
+}
+
+function focusDoorTitle() {
   dialog.scrollTop = 0;
   content.querySelector('#door-title').focus({ preventScroll: true });
+}
+
+function renderAnniversaryEnvelope(showGuide) {
+  content.innerHTML = `
+    <article class="anniversary-envelope">
+      <p class="door-kicker">12 de diciembre</p>
+      <h2 id="door-title" class="dialog-heading" tabindex="-1">Nuestro aniversario</h2>
+      <span class="art art--envelope" aria-hidden="true"></span>
+      <button type="button" class="action">Desvelar sorpresa</button>
+    </article>`;
+  content.querySelector('.action').addEventListener('click', () => {
+    content.innerHTML = `
+      <article class="jump-voucher">
+        <div class="voucher-view" aria-hidden="true"></div>
+        <div class="voucher-body">
+          <p>Vale regalo</p>
+          <h2 id="door-title" tabindex="-1">Un salto de puenting</h2>
+        </div>
+        <footer class="voucher-stub">
+          <span>Para Mi Reina</span>
+          <button type="button" class="voucher-number" aria-label="Vale número 1212">N.º 1212</button>
+        </footer>
+      </article>`;
+    focusDoorTitle();
+    content.querySelector('.voucher-number').addEventListener('click', () => {
+      showGuide();
+      focusDoorTitle();
+    }, { once: true });
+  }, { once: true });
 }
 
 function startDay(day, guide, keyboard) {
