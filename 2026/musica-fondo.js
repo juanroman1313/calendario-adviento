@@ -41,6 +41,7 @@ function setupCalendarMusic() {
   toggle.addEventListener('click', () => {
     if (!activeTrack) return;
     activeTrack.muted = !activeTrack.paused;
+    audio.muted = activeTrack.muted;
     if (activeTrack.ended) activeTrack.currentTime = 0;
     updatePlayback();
   });
@@ -64,6 +65,7 @@ function setupCalendarMusic() {
     if (nextTrack !== activeTrack) {
       activeTrack?.pause();
       activeTrack = nextTrack;
+      if (activeTrack) activeTrack.muted = audio.muted;
     }
     const container = dialogOpen ? inDialog : home;
     if (toggle.parentElement !== container) container.append(toggle);

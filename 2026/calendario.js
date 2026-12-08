@@ -322,6 +322,7 @@ function renderAnniversaryEnvelope(showGuide) {
     focusDoorTitle();
     content.querySelector('.voucher-number').addEventListener('click', () => {
       endGame();
+      placeMusicControl(true, true);
       showGuide();
       focusDoorTitle();
     }, { once: true });
@@ -407,7 +408,14 @@ function renderMusic() {
   const player = content.querySelector('audio');
   const listen = content.querySelector('.audio-toggle');
   const playback = content.querySelector('progress');
-  const playTickets = prepareRevealSound('revelar-entradas.mp3?v=redoble12');
+  const ticketMusic = new Audio('audio/revelar-entradas.mp3?v=estopa12');
+  ticketMusic.preload = 'auto';
+  ticketMusic.volume = .55;
+  stopGame = () => {
+    ticketMusic.pause();
+    ticketMusic.removeAttribute('src');
+    ticketMusic.load();
+  };
   let stage = 1;
   let playbackRequest = 0;
 
@@ -475,8 +483,7 @@ function renderMusic() {
     if (answer === 'tu calorro') {
       playbackRequest += 1;
       player.pause();
-      revealGift();
-      playTickets(matchMedia('(prefers-reduced-motion: reduce)').matches ? 3.26 : 0);
+      revealGift(ticketMusic);
       return;
     }
     feedback.textContent = addTrack()
@@ -487,8 +494,7 @@ function renderMusic() {
   showTracks();
 }
 
-function revealGift() {
-  placeMusicControl(true);
+function revealGift(ticketMusic) {
   content.innerHTML = `
     <div class="music concert-gift">
       <p class="gift-kicker">Nuestro aniversario · 12 de diciembre</p>
@@ -505,6 +511,10 @@ function revealGift() {
       <a class="track-original" href="https://music.apple.com/es/song/1643711551" target="_blank" rel="noopener">Escuchar la grabación de Estopa</a>
     </div>
   `;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) ticketMusic.currentTime = 3.28;
+  ticketMusic.hidden = true;
+  content.querySelector('.concert-gift').append(ticketMusic);
+  placeMusicControl(true, false, ticketMusic);
   dialog.scrollTop = 0;
   content.querySelector('#door-title').focus();
 }
