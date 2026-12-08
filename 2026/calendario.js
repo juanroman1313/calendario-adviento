@@ -296,21 +296,21 @@ function renderAnniversaryEnvelope(showGuide) {
       <button type="button" class="action">Desvelar sorpresa</button>
     </article>`;
   const envelope = content.querySelector('.anniversary-envelope');
-  const playPaper = prepareRevealSound('abrir-sobre.mp3');
+  const playPaper = prepareRevealSound('abrir-sobre.mp3?v=redoble12');
   envelope.querySelector('.action').addEventListener('click', async event => {
     event.currentTarget.setAttribute('aria-disabled', 'true');
     envelope.classList.add('is-opening');
     const animations = envelope.getAnimations?.({ subtree: true }) || [];
-    // Sin animaciones se muestra el vale al instante y solo se oye el golpe del sello.
-    playPaper(animations.length ? 0 : 6.58);
+    // Con movimiento reducido se salta directamente al golpe que cierra el redoble.
+    playPaper(animations.length ? 0 : 9.54);
     await Promise.allSettled(animations.map(animation => animation.finished));
     if (!dialog.open || envelope.parentElement !== content) return;
     content.innerHTML = `
       <article class="jump-voucher">
         <div class="voucher-view" aria-hidden="true"><span class="voucher-stamp"><b>1</b>salto</span></div>
         <div class="voucher-body">
-          <p>Vale regalo</p>
-          <h2 id="door-title" tabindex="-1"><span>Un salto de</span> puenting</h2>
+          <h2 class="voucher-label" id="door-title" tabindex="-1">Vale regalo</h2>
+          <p class="voucher-prize"><span>Un salto de</span> <b>puenting</b></p>
           <p class="voucher-place"><strong>Puente de la Ventilla</strong> · Ronda (Málaga)</p>
           <p class="voucher-date">Fecha del salto <strong>A elegir</strong></p>
         </div>
@@ -407,7 +407,7 @@ function renderMusic() {
   const player = content.querySelector('audio');
   const listen = content.querySelector('.audio-toggle');
   const playback = content.querySelector('progress');
-  const playTickets = prepareRevealSound('revelar-entradas.mp3');
+  const playTickets = prepareRevealSound('revelar-entradas.mp3?v=redoble12');
   let stage = 1;
   let playbackRequest = 0;
 
@@ -476,7 +476,7 @@ function renderMusic() {
       playbackRequest += 1;
       player.pause();
       revealGift();
-      playTickets();
+      playTickets(matchMedia('(prefers-reduced-motion: reduce)').matches ? 3.26 : 0);
       return;
     }
     feedback.textContent = addTrack()
